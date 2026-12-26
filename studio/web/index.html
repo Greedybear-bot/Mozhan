@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#eff3ed">
+  <title>墨栈 · 落笔成文，积墨成栈</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/editor.css">
+  <script defer src="/vendor/markdown-it.js"></script>
+  <script type="module" src="/app.js"></script>
+<link rel="stylesheet" href="/plus.css"><script defer src="/katex.min.js"></script></head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-.7 6.1 0 8.5 2v13c-2.4-2-5.2-2.7-8.5-2zM20.5 5.5c-3.3-.7-6.1 0-8.5 2v13c2.4-2 5.2-2.7 8.5-2z"/><path d="M6.5 10.2c1.2 0 2 .3 3 .9m5 2.5c.9-.6 1.9-.9 3-.9M6.5 13.2c1.2 0 2 .3 3 .9"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M13.6 6.6 17.4 10.4M5 19l4.4-1 10-10a2.7 2.7 0 0 0-3.8-3.8l-10 10L5 19Z"/><path d="M13 19h7"/></symbol>
+    <symbol id="i-learn" viewBox="0 0 24 24"><rect x="4.5" y="4" width="14" height="16" rx="2"/><path d="M8 8h7m-7 4h5m-5 4h5m6 1 2 2m-2-1 1-1"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.8a3.8 3.8 0 0 0 5.4 0l3.3-3.3a3.8 3.8 0 1 0-5.4-5.4l-1.8 1.8m2.5 3.3a3.8 3.8 0 0 0-5.4 0l-3.3 3.3a3.8 3.8 0 1 0 5.4 5.4l1.8-1.8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m-2-7H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15.5 5H7a2 2 0 0 0-2 2v9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4m-11 6v3h14v-3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19V5m0 14h15m-11-4v-4m4 4V7m4 8v-6"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h10M5 14h14M5 18h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4 4 10-10"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8v.1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-panels" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="14" rx="2"/><path d="M10 5v14m-3-9h.1m-.1 4h.1"/></symbol>
+    <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 10v6m4-6v6"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 5h12v15l-6-3.5L6 20z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="14" rx="2"/><path d="m5 16 5-4 3 3 2-2 4.5 4"/><circle cx="15.5" cy="9" r=".7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15m-7.5-7.5h15"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.5h12l2.5 2.5v12.5h-15v-15Z"/><path d="M8 4.5v5h8v-5M8 19.5V14h8v5.5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12m-12 6h12m-12 6h12M4 6h.1m-.1 6h.1m-.1 6h.1"/></symbol>
+    <symbol id="i-toc" viewBox="0 0 24 24"><path d="M9.5 6.5h10m-10 5.5h10m-10 5.5h10"/><path d="M4.5 6.5h1m-1 5.5h1m-1 5.5h1"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.4"/><path d="M3 9.5h18m-18 5h18m-12-10v15m6-15v15"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 5-4 4 4 4m-4-4h10a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4m4-4H10a5 5 0 0 0 0 10h2"/></symbol>
+  </svg>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="layout">
+    <aside class="sidebar" aria-label="工作台侧栏">
+      <a class="brand" href="#write" aria-label="墨栈首页">
+        <span class="brand-mark"><img alt="" width="42" height="42" src="/favicon.svg"></span>
+        <span><strong>墨栈</strong><small>落笔成文，积墨成栈</small></span>
+      </a>
+      <nav aria-label="工作台页面" class="nav"><p class="nav-caption">工作区</p><button data-page="home"><svg><use href="#i-panels"/></svg><span>首页</span></button>
+        <button data-page="write" type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-edit"/></svg><span>写文章</span></button>
+        <button data-page="optimize" type="button"><svg aria-hidden="true"><use href="#i-link"/></svg><span>优化文章</span></button>
+        <button data-page="learn" type="button"><svg aria-hidden="true"><use href="#i-learn"/></svg><span>学习文章</span></button>
+        <p class="nav-caption">资料</p>
+        <button data-page="drafts" type="button"><svg aria-hidden="true"><use href="#i-save"/></svg><span>草稿箱</span><span id="draft-count" class="nav-count" hidden></span></button>
+        <button data-page="profile" type="button"><svg aria-hidden="true"><use href="#i-layers"/></svg><span>写作档案</span><span id="nav-count" class="nav-count" hidden></span></button>
+        <button data-page="history" type="button"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>处理历史</span></button>
+      </nav>
+      <div class="sidebar-foot"><button class="quiet guide-button" id="findAll">⌕　全局搜索</button><button class="quiet guide-button" id="spaceHub">◈　创作工具</button><button class="quiet guide-button" id="clockBtn">◷　番茄钟</button><button class="quiet guide-button" id="atelier">◈　皮肤与环境音</button><button hidden class="quiet guide-button" id="toggle-menu" title="显示或隐藏桌面菜单">☰　桌面菜单</button>
+        <button type="button" class="quiet guide-button" id="help-btn"><svg aria-hidden="true"><use href="#i-panels"/></svg>浏览器侧栏与设置</button>
+        <div class="model-status" id="engine-status"><span class="status-dot"></span><span>正在检查模型配置</span></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="topbar">
+        <div class="crumb"><span>墨栈</span><svg aria-hidden="true"><use href="#i-chevron"/></svg><strong id="crumb-page">写文章</strong></div>
+        <button class="profile-pill" type="button" data-goto="profile"><svg aria-hidden="true"><use href="#i-bookmark"/></svg><span id="profile-pill-label">写作档案</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="content">
+        <section hidden id="home"></section><section id="write" aria-labelledby="writer-title">
+          <div class="writing-space">
+            <div id="tabline"><div id="tabs"></div><button id="problems">智能题解</button><button id="spaceBtn">创作空间</button><button id="versions">历史版本</button><button id="preview">发布预览</button><button id="lab">代码与公式</button><button id="ask">✦ 写作助手</button></div><header class="draft-actions">
+              <h1 class="sr-only" id="writer-title">写文章</h1>
+              <button type="button" class="quiet" id="new-draft"><svg aria-hidden="true"><use href="#i-plus"/></svg>新建草稿</button>
+              <button type="button" class="secondary" id="save-draft"><svg aria-hidden="true"><use href="#i-save"/></svg>保存草稿</button>
+              <button type="button" class="quiet" id="outline-toggle" aria-pressed="true" aria-controls="outline-panel" title="显示或隐藏文章目录"><svg aria-hidden="true"><use href="#i-toc"/></svg><span>目录</span></button>
+              <span class="action-gap"></span>
+              <button type="button" id="writing-focus" aria-pressed="false" class="quiet" title="专注写作，按 Esc 退出"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>专注写作</span></button>
+              <button type="button" class="secondary" id="extract-open" title="粘贴截图，提取代码与运行结果">截图提取</button><button type="button" class="secondary" id="writing-kit" popovertarget="publishing"><svg aria-hidden="true"><use href="#i-panels"/></svg><span>封面与简介</span></button>
+              <button class="primary" id="optimize-full" title="使用已配置的模型优化全文，原稿会保留在草稿箱" type="button"><span>优化全文</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </header>
+            <div class="progress-panel writer-progress" id="writer-progress" hidden><span class="spinner" aria-hidden="true"></span><div role="status"><strong id="writer-step"></strong><small id="writer-hint"></small></div><button type="button" class="quiet" id="writer-cancel">取消</button></div>
+            <div id="writer-error" class="notice error" role="alert" hidden></div>
+            <div class="writing-desk" id="writing-desk">
+            <div class="surface manuscript">
+              <div class="editor-toolbar" id="editor-toolbar" role="group" aria-label="富文本排版">
+                <label class="type-control"><span class="sr-only">段落样式</span><select id="paragraph-type" title="正文一级、二级、三级标题分别用 Ctrl+Alt+F1、Ctrl+Alt+F2、Ctrl+Alt+F3，再按一次恢复正文" aria-keyshortcuts="Control+Alt+F1 Control+Alt+F2 Control+Alt+F3"><option value="p">正文</option><option value="h2">一级标题</option><option value="h3">二级标题</option><option value="h4">三级标题</option></select></label>
+                <div class="tool-set" aria-label="文字样式"><button type="button" data-edit="bold" title="切换加粗（Ctrl+Alt+F4、Ctrl+Alt+B 或 Ctrl+Alt+Fn）" aria-keyshortcuts="Control+Alt+Fn Control+Alt+F4 Control+Alt+B" aria-label="加粗"><b>B</b></button><button type="button" data-edit="italic" title="斜体（Ctrl+I）" aria-label="斜体"><i>I</i></button><button type="button" data-edit="strike" title="删除线" aria-label="删除线"><s>S</s></button><button type="button" data-edit="code" title="行内代码" aria-label="行内代码"><span class="code-label">&lt;/&gt;</span></button></div>
+                <div class="tool-set" aria-label="块结构"><button type="button" data-edit="bulletList" title="无序列表" aria-label="无序列表"><svg aria-hidden="true"><use href="#i-list"/></svg></button><button type="button" data-edit="orderedList" title="有序列表" aria-label="有序列表"><span class="code-label">1.</span></button><button type="button" data-edit="blockquote" title="引用" aria-label="引用"><span class="quote-label">“</span></button><button type="button" data-edit="codeBlock" title="代码块" aria-label="代码块"><svg aria-hidden="true"><use href="#i-code"/></svg></button></div>
+                <div class="tool-set" aria-label="插入内容"><button type="button" data-edit="link" title="插入链接" aria-label="插入链接"><svg aria-hidden="true"><use href="#i-link"/></svg></button><input id="picture-files" type="file" hidden multiple accept="image/png,image/jpeg,image/gif,image/webp"><button type="button" id="picture-pick" title="选择本地图片，也可直接粘贴或拖入" aria-label="插入本地图片"><svg aria-hidden="true"><use href="#i-image"/></svg></button><button type="button" data-edit="image" title="插入图片链接" aria-label="插入图片链接"><span class="code-label">图链</span></button><button type="button" data-edit="table" title="插入表格" aria-label="插入表格"><svg aria-hidden="true"><use href="#i-table"/></svg></button><button type="button" data-edit="horizontalRule" title="分割线" aria-label="插入分割线"><span class="code-label">―</span></button></div>
+                <div class="tool-set" aria-label="编辑操作"><button type="button" data-edit="undo" title="撤销（Ctrl+Z）" aria-label="撤销"><svg aria-hidden="true"><use href="#i-undo"/></svg></button><button type="button" data-edit="redo" title="重做（Ctrl+Y）" aria-label="重做"><svg aria-hidden="true"><use href="#i-redo"/></svg></button></div>
+              </div>
+              <div id="table-tools" class="table-tools" hidden><span>表格</span><button type="button" data-edit="addRowAfter">加行</button><button type="button" data-edit="addColumnAfter">加列</button><button type="button" data-edit="deleteRow">删行</button><button type="button" data-edit="deleteColumn">删列</button><button type="button" data-edit="deleteTable">删除表格</button></div>
+              <div class="editor-paper">
+                <label class="sr-only" for="draft-title">文章标题</label>
+                <input id="draft-title" class="manuscript-title" placeholder="请输入文章标题" maxlength="180" autocomplete="off">
+                <div id="rich-editor" aria-label="文章正文编辑器"></div>
+              </div>
+              <div class="editor-foot">
+                <span id="doc-stats">0 字</span><span class="draft-state" id="draft-status" role="status" aria-live="polite"><svg aria-hidden="true"><use href="#i-save"/></svg><span>新草稿</span></span>
+                <span class="picture-tip">Ctrl + V 粘贴图片，或直接拖入正文</span>
+                <div class="type-size" role="group" aria-label="编辑区显示字号"><button type="button" id="type-down" aria-label="缩小正文字号" title="缩小显示字号">A−</button><output id="type-value" aria-live="polite">18 px</output><button type="button" id="type-up" aria-label="放大正文字号" title="放大显示字号">A+</button></div>
+              </div>
+            </div>
+            <aside class="outline-panel" id="outline-panel" aria-label="文章目录">
+              <div class="outline-head">
+                <h2><svg aria-hidden="true"><use href="#i-toc"/></svg><span>文章目录</span></h2>
+                <button type="button" class="outline-close" id="outline-close" title="收起文章目录" aria-label="收起文章目录"><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+              </div>
+              <nav class="outline-list" id="outline-list" aria-label="文章目录"></nav>
+              <div class="outline-empty" id="outline-empty">
+                <svg aria-hidden="true"><use href="#i-toc"/></svg>
+                <strong>暂无目录</strong>
+                <small>添加二级、三级等标题后，这里会实时生成文章大纲。</small>
+              </div>
+            </aside>
+            </div>
+          </div>
+          <aside class="writer-aside" aria-label="封面与简介" id="publishing" popover="auto">
+            <div class="kit-title"><h2>封面与简介</h2><button type="button" class="quiet" aria-label="关闭封面与简介" popovertarget="publishing" popovertargetaction="hide">×</button></div>
+            <div class="publication-actions"><button class="secondary" type="button" id="make-cover"><svg aria-hidden="true"><use href="#i-image"/></svg>生成文章封面</button><button class="secondary" type="button" id="make-intro"><svg aria-hidden="true"><use href="#i-text"/></svg>生成文章简介</button></div>
+            <p class="writer-aside-note" id="writer-privacy">优化和简介会使用已配置的模型服务。工作台不会发布文章。</p>
+            <section class="surface kit-card" id="cover-result" aria-label="封面结果" hidden></section>
+            <section class="surface kit-card" id="intro-result" aria-label="简介结果" hidden></section>
+          </aside>
+          <section class="result" id="writer-result" aria-label="全文优化结果" hidden></section>
+        </section>
+        <section id="compose" aria-labelledby="page-title" hidden>
+          <header class="page-head">
+            <p id="page-kicker" class="kicker"><span>01</span> 原稿编辑</p>
+            <h1 id="page-title">把原文讲得更清楚</h1>
+            <p id="page-subtitle">保留你的语气和事实，理顺段落、拆开难懂的长段，按需加上图表。</p>
+          </header>
+          <div class="compose-grid">
+            <form class="surface compose-card" id="article-form" novalidate>
+              <div class="card-head">
+                <div class="card-title"><span class="icon-tile"><svg aria-hidden="true"><use href="#i-link"/></svg></span><div><h2 id="input-heading">输入原文</h2><p id="input-subtitle">支持 CSDN 和其他公开博客</p></div></div>
+                <div class="segments" role="group" aria-label="正文输入方式">
+                  <button type="button" id="use-link" data-input-kind="link" aria-pressed="true">文章链接</button>
+                  <button type="button" id="use-paste" data-input-kind="paste" aria-pressed="false">粘贴正文</button>
+                </div>
+              </div>
+              <div class="field" id="link-fields">
+                <label for="article-url">文章链接</label>
+                <div class="input-wrap"><input id="article-url" type="url" inputmode="url" spellcheck="false" maxlength="2500" placeholder="https://blog.csdn.net/…/article/details/…"><button type="button" class="quiet icon-only" id="paste-link" title="粘贴链接" aria-label="从剪贴板粘贴链接"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+              </div>
+              <div id="paste-fields" hidden>
+                <div class="field"><label for="article-title">文章标题 <span>可选</span></label><input id="article-title" maxlength="180" placeholder="保留原稿标题"></div>
+                <div class="field"><label for="article-markdown">文章正文 <span>支持 Markdown</span></label><textarea id="article-markdown" rows="9" maxlength="52000" placeholder="在这里粘贴文章正文，可保留其中的代码、图表、引用和链接。"></textarea></div>
+                <div class="field compact"><label for="article-source">原文链接 <span>可选，用于保留来源</span></label><input id="article-source" type="url" spellcheck="false" placeholder="https://…"></div>
+              </div>
+              <section id="study-options" hidden><button type="button" class="secondary" id="batch">批量学习</button>
+<strong>想学习哪些特点？</strong><small>可多选</small>
+<div id="study-list"><label><input type="checkbox" value="语言表达">语言表达</label><label><input type="checkbox" value="行文逻辑">行文逻辑</label><label><input type="checkbox" value="文章结构">文章结构</label><label><input type="checkbox" value="排版美化">排版美化</label></div>
+</section>
+<label class="field" for="direction"><span id="direction-label">优化要求（可选）</span><textarea rows="2" maxlength="1200" id="direction"></textarea></label>
+<div class="option" id="history-option"><label><input id="save-history" type="checkbox" checked> 保存到本机历史</label></div>
+              <div class="form-action">
+                <button class="primary" id="run-btn" type="submit"><span>优化文章</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                <button class="quiet" type="button" id="demo-btn">载入示例</button>
+              </div>
+              <p class="disclaimer" id="run-note"><svg aria-hidden="true"><use href="#i-info"/></svg><span>只生成草稿，不发布。处理时正文会发送至已配置的模型服务。</span></p>
+              <div class="progress-panel" id="job-status" hidden>
+                <span class="spinner" aria-hidden="true"></span><div role="status" aria-live="polite"><strong id="job-step"></strong><small id="job-hint"></small></div>
+                <button class="quiet" id="cancel-job" type="button">取消</button>
+              </div>
+              <div id="job-error" class="notice error" role="alert" hidden></div>
+            </form>
+            <aside class="surface standard-card" aria-labelledby="standard-title">
+              <span class="standard-label"><span></span><span id="standard-label">优化依据</span></span>
+              <h2 id="standard-title">写作偏好</h2>
+              <p id="standard-desc">从样文中提炼讲解顺序、对照表和操作验证的写法。你的原文始终优先。</p>
+              <div class="standard-stats" id="standard-stats"><div><strong id="seed-count">10</strong><span>篇已读样文</span></div><div><strong id="learning-count">0</strong><span>条启用的新增建议</span></div></div>
+              <div class="standard-legend" id="standard-legend" hidden></div>
+              <button class="text-button" type="button" data-goto="profile">查看写作档案<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </aside>
+          </div>
+          <section class="example" id="example" aria-labelledby="example-title">
+            <div class="example-title"><span class="icon-tile"><svg aria-hidden="true"><use href="#i-text"/></svg></span><div><h2 id="example-title">哪些地方值得改</h2><p id="example-intro">编辑时先判断读者在哪里容易跟丢，再选择合适的讲法。</p></div></div>
+            <div class="examples-grid" id="example-steps">
+              <div><span>01</span><h3>留住原声</h3><p>沿用原文的人称、术语和判断，避免把经验口吻改成统一模板。</p></div>
+              <div><span>02</span><h3>拆开长段</h3><p>把一段里的前置条件、操作和预期结果分开写，让段落各有重点。</p></div>
+              <div><span>03</span><h3>用图表解释</h3><p>步骤多时看流程，选项多时看对照，有可比实测数据时再画图。</p></div>
+            </div>
+          </section>
+          <section id="result" class="result" aria-label="文章处理结果" hidden></section>
+        </section>
+        <section id="drafts" aria-label="草稿箱" hidden></section>
+        <section id="profile" aria-label="写作档案" hidden></section>
+        <section id="history" aria-label="处理历史" hidden></section>
+      </div>
+      <footer class="footer"><span>墨栈</span><span>草稿与档案保存在本机</span></footer>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-body" id="dialog-body"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="extract"><header><strong>提取代码与运行结果</strong><button class="quiet" id="extract-close" aria-label="关闭">✕</button></header>
+<button type="button" id="pick-shots">Ctrl + V 粘贴截图，或点击选择图片</button>
+<input hidden id="shots" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+<div id="shot-list"></div><p id="shot-state" role="status">可分多张或合并截图。点击提取后将图片发送给已配置的模型，结果插入光标处。</p>
+<button class="primary" id="extract-go" disabled>一键提取并插入</button></dialog></body>
+</html>

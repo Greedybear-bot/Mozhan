@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.tmp
+*.log
+*.key
+studio-state*
+model-center.json
+browser-pairing-key.txt
+DesktopHost/
+Backups/
+desktop/payload/
+desktop/build-root.txt
