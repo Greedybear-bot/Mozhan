@@ -1,0 +1,256 @@
+/* Controls belong to the node view, never to serialized code. */
+#write .code-unit{min-width:0;margin:.9em 0 1.15em;max-width:100%;border-radius:11px;overflow:hidden;box-shadow:0 0 0 1px #8c9fb330}
+#write .code-unit pre{margin:0;border-radius:0;border:none;min-height:3.1em;tab-size:var(--ide-tabs,4);overflow:auto;white-space:pre}
+#write .code-unit .code-strip{display:flex;gap:6px;align-items:center;padding:6px 11px;background:var(--customcode,#172335);color:#bfcedd;user-select:none;line-height:1;border-bottom:1px solid #ffffff14;font:13px/1.35 "Microsoft YaHei UI",sans-serif}
+#write .code-strip span{display:flex;align-items:center;gap:10px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;font:600 13px Consolas,monospace;color:#dce7f3}
+#write .code-strip span:before{content:"</>";color:#78dbbf;font-weight:700}
+#write .code-strip span:after,#write .code-strip button:after{content:attr(data-label)}
+#write .code-strip button{display:inline-flex;align-items:center;gap:7px;line-height:1.35;font-size:12px;padding:5px 9px;border:0;border-radius:6px;background:transparent;color:inherit;white-space:nowrap}
+#write .code-strip button:hover{background:#ffffff17;color:white}
+#write .code-strip .unit-edit{background:#254549;color:#a6edda}
+#write .code-strip .unit-edit:hover{background:#346266}
+#write .unit-edit:before{content:"";width:11px;height:11px;background:linear-gradient(currentColor,currentColor) left top/5px 1.5px,linear-gradient(currentColor,currentColor) left top/1.5px 5px,linear-gradient(currentColor,currentColor) right bottom/5px 1.5px,linear-gradient(currentColor,currentColor) right bottom/1.5px 5px,linear-gradient(135deg,transparent 45%,currentColor 46% 54%,transparent 55%) center/100% 100%;background-repeat:no-repeat;transform:scaleX(-1)}
+#write .code-unit .unit-fold:before{content:"";border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:rotate(45deg);width:5px;height:5px;margin-bottom:3px}
+#write .code-unit .unit-fold[aria-expanded=false]:before{transform:rotate(-45deg);margin:0}
+#write .rich-editable .code-unit:focus-within{box-shadow:0 0 0 1.5px var(--a,#59a789)}
+#write .rich-editable .code-unit pre code{white-space:pre;overflow-wrap:normal;word-break:normal}
+#write .rich-editable .code-unit pre code::selection{background:#407dad;color:white}
+#write .rich-editable .code-unit pre code{caret-color:currentColor}
+#write .rich-editable.rCustom .code-unit pre code{caret-color:transparent}
+#write .rich-editable .code-unit pre.fold-mz{max-height:3.14em}
+#write .rich-editable .code-unit pre[data-linenos]::before{color:inherit;opacity:.5}
+#write .rich-editable .code-unit pre.fold-mz::before{overflow:hidden}
+body.ide-active #catM,body.ide-active #glow-mz,body.ide-active #rCaret{display:none!important}
+#mzIDE{
+ --floor:#101621;--desk:#151d29;--raised:#1e2939;--rule:#2a384a;--fg:#dce6f3;--second:#9baec4;--accent:#82dfc4;--selected:#213f43;--focus:#699fe4;
+ position:fixed;inset:0;margin:0;padding:0;width:100dvw;max-width:none;height:100dvh;max-height:none;overflow:hidden;background:var(--desk);color:var(--fg);border:0;border-radius:0;box-shadow:none;
+ font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;color-scheme:dark;letter-spacing:normal
+}
+#mzIDE[data-tone=light]{--floor:#e9eef4;--desk:#f7f9fc;--raised:#dfe8f2;--fg:#1f354c;--second:#4a6179;--rule:#cdd8e4;--accent:#096a59;--selected:#cdeee4;--focus:#2268b0;color-scheme:light}
+#mzIDE[open]{display:flex;flex-direction:column}
+#mzIDE::backdrop{background:var(--floor,#101621)}
+#mzIDE [hidden]{display:none!important}
+#mzIDE svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mzIDE :is(.ide-head,.ide-actions,.ide-foot,.ide-sub,.ide-file,.ide-tabs){display:flex;align-items:center;gap:8px;flex:none}
+#mzIDE .ide-head{background:var(--floor);border-bottom:1px solid var(--rule);padding:10px 14px;min-height:56px;gap:15px}
+#mzIDE .ide-head i{width:1px;height:21px;background:var(--rule)}
+#mzIDE :is(.ide-head,.ide-foot,.ide-tabs,.ide-sub) :is(button,select){border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:inherit;padding:7px 10px;font:inherit;line-height:1.3;border-radius:6px;cursor:pointer;flex:none;white-space:nowrap}
+#mzIDE :is(.ide-head,.ide-foot,.ide-tabs,.ide-sub) :is(button,select):hover,#mzIDE button[aria-pressed=true]{color:var(--accent);background:var(--raised)}
+#mzIDE :is(.ide-head,.ide-foot,.ide-tabs,.ide-sub) :focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+#mzIDE .ide-file{gap:9px;min-width:0;flex:1;white-space:nowrap;overflow:hidden}
+#mzIDE .ide-file svg{color:var(--accent);width:22px;height:22px}
+#mzIDE .ide-file b{font:600 15px Consolas,monospace}
+#mzIDE .ide-file small{font-size:12px;color:var(--second);padding:2px 6px}
+#mzIDE .ide-actions{gap:3px}
+#mzIDE .ide-actions button{padding:9px}
+#mzIDE .ide-actions i{margin:0 7px}
+#mzIDE .ide-actions button:is([data-do=save],[data-do=run]){padding-inline:15px;margin-left:5px}
+#mzIDE .ide-actions button[data-do=save]{background:var(--raised)}
+#mzIDE .ide-actions button[data-do=run]{background:#80dfbe;color:#0c332a;font-weight:600}
+#mzIDE .ide-actions button[data-do=run] svg{fill:currentColor;width:14px}
+#mzIDE .ide-actions button:is([data-do=save],[data-do=run]):hover{filter:brightness(1.09)}
+#mzIDE button:disabled{opacity:.38;cursor:not-allowed!important}
+#mzIDE .ide-sub{padding:5px 19px;font-size:13px;color:var(--second);border-bottom:1px solid var(--rule);gap:17px}
+#mzIDE #ide-lang{background:var(--selected);color:var(--accent);padding-block:5px}
+#mzIDE option{background:var(--desk);color:var(--fg)}
+#ide-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+#ide-notice{color:var(--accent)}
+#ide-status{font-size:12px;white-space:nowrap}
+#ide-status[data-error=true]{color:#e08375}
+#ide-source{flex:1;min-height:0;overflow:hidden}
+#mzIDE .cm-editor{height:100%;background:var(--desk);color:var(--fg);font-size:var(--fontSize)}
+#mzIDE .cm-editor.cm-focused{outline:none}
+#mzIDE .cm-scroller,#mzIDE .cm-gutter,#mzIDE .cm-content{font-family:"Cascadia Mono",Consolas,"Microsoft YaHei",monospace;font-variant-ligatures:none;line-height:1.66;letter-spacing:0}
+#mzIDE .cm-scroller{overflow:auto;scrollbar-color:var(--rule) transparent;overscroll-behavior:contain}
+#mzIDE .cm-line{padding:0 14px}
+#mzIDE .cm-content{padding-block:14px}
+#mzIDE .cm-gutters{background:var(--desk);color:var(--second);border-right:1px solid var(--rule);padding-left:12px}
+#mzIDE .cm-lineNumbers .cm-gutterElement{min-width:40px;padding-right:10px}
+#mzIDE .cm-foldGutter{min-width:21px}
+#mzIDE .cm-activeLineGutter{color:var(--accent);background:var(--raised);font-weight:bold}
+#mzIDE .cm-activeLine{background:color-mix(in srgb,var(--raised) 75%,transparent)}
+#mzIDE .cm-cursor{border-left:2px solid var(--accent)}
+#mzIDE .cm-content{caret-color:var(--accent)}
+#mzIDE .cm-focused .cm-matchingBracket{background:color-mix(in srgb,var(--accent) 23%,transparent);outline:1px solid var(--accent);border-radius:2px}
+#mzIDE .cm-focused .cm-nonmatchingBracket{outline:1px solid #f77870}
+#mzIDE .cm-tooltip,#mzIDE .cm-panels{background:var(--raised);color:var(--fg);border:1px solid var(--rule);font-size:14px}
+#mzIDE .cm-panels input,#mzIDE .cm-panels button{background:var(--desk);color:var(--fg);font-size:14px;border:1px solid var(--rule);border-radius:4px;padding:4px 7px}
+#mzIDE .cm-search{padding:7px 12px}
+#mzIDE .cm-search label{font-size:13px}
+#mzIDE .cm-tooltip-autocomplete{border-radius:7px;box-shadow:0 8px 26px #0e162443;overflow:hidden}
+#mzIDE .cm-tooltip-autocomplete li{line-height:1.8}
+#mzIDE .cm-tooltip-autocomplete li[aria-selected]{background:#26615d;color:white}
+#mzIDE .ide-foot{border-top:1px solid var(--rule);background:var(--floor);padding:3px 16px;font-size:12px;color:var(--second);white-space:nowrap;overflow-x:auto}
+#mzIDE .ide-foot button,#mzIDE .ide-foot select{padding:5px 8px}
+#mzIDE .ide-foot button[data-do=console]{color:var(--accent)}
+#ide-lines{margin-right:auto}
+#ide-console{height:clamp(146px,29vh,380px);flex:none;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--floor);border-top:1px solid var(--rule)}
+#mzIDE .ide-tabs{padding:5px 16px;border-bottom:1px solid var(--rule)}
+#mzIDE .ide-tabs b{color:var(--accent);font-weight:500;white-space:nowrap}
+#mzIDE .ide-tabs small{color:var(--second);margin-left:10px;font-size:12px}
+#mzIDE .ide-tabs button{margin-left:auto}
+#mzIDE .ide-io{flex:1;display:grid;min-height:0;grid-template-columns:34% 1fr}
+#mzIDE .ide-io label{display:flex;flex-direction:column;min-height:0;min-width:0;gap:6px;padding:10px 20px;font-size:12px;color:var(--second)}
+#mzIDE .ide-io label+label{border-left:1px solid var(--rule)}
+#mzIDE .ide-io :is(textarea,pre){margin:0;flex:1;min-height:0;resize:none;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border:none;background:transparent;padding:4px 0;color:var(--fg);font:15px/1.55 Consolas,monospace}
+#mzIDE .ide-io textarea:focus{box-shadow:inset 0 -1px var(--accent)}
+#ide-help{position:absolute;z-index:125;right:14px;top:56px;width:min(410px,94vw);max-height:calc(100dvh - 100px);overflow:auto;border:1px solid var(--rule);border-radius:10px;background:var(--floor);box-shadow:0 10px 45px #040b194a}
+#ide-help dl{margin:10px 18px;font-size:13px}
+#ide-help dl div{display:flex;justify-content:space-between;padding:4px 0}
+#ide-help kbd{font:13px Consolas,monospace;color:var(--accent)}
+#ide-help p{margin:12px 18px 18px;font-size:12px;color:var(--second)}
+@media(max-width:985px){#mzIDE .ide-file small,#mzIDE .ide-actions [data-do=format] span{display:none}#mzIDE .ide-head{padding-inline:6px;gap:5px}#mzIDE .ide-actions button{padding:6px}#mzIDE .ide-actions button:is([data-do=run],[data-do=save]){padding-inline:8px}}
+@media(max-width:720px){#mzIDE .ide-head{overflow-x:auto;min-height:50px}#mzIDE .ide-file{min-width:100px}#mzIDE .ide-actions button span,#mzIDE .ide-head [data-do=close] span,#mzIDE .ide-head i,#mzIDE .ide-tabs small{display:none}#mzIDE .ide-actions{gap:0}#mzIDE .ide-actions button{padding:5px}#mzIDE .ide-actions button:is([data-do=run],[data-do=save]){padding-inline:5px;margin-left:0}}
+/* Desktop code workbench */
+#mzIDE{--floor:#10151e;--desk:#151c27;--raised:#202b3b;--rule:#283345;--fg:#d9e3f2;--second:#99a9c1;--accent:#77e1c4;--selected:#1c3c40;--bad:#ff8c95;--warn:#edc27a;--blue:#8ebeff}
+#mzIDE[data-tone=light]{--floor:#f1f5fa;--desk:#fff;--raised:#e8eff9;--rule:#d8e2ee;--fg:#1f334a;--second:#566b83;--accent:#08765e;--selected:#dff4ef;--bad:#ba2840;--warn:#946009;--blue:#2368b6}
+#mzIDE :is(button,input,select):focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#mzIDE .ide-head{min-height:54px;padding:8px 14px;gap:14px}
+#mzIDE .ide-head [data-do=close]{color:var(--second)}
+#mzIDE .ide-file{align-self:stretch;position:relative}
+#mzIDE .ide-file b{font:600 16px Consolas,monospace}
+#mzIDE .ide-file small{border-radius:4px;padding:3px 8px;color:var(--second);background:var(--raised)}
+#mzIDE .ide-actions button{transition:background .12s,color .12s;font-size:13px}
+#mzIDE .ide-actions [data-do=build]{color:var(--blue)}
+#mzIDE .ide-actions [data-do=stop]{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#mzIDE .ide-actions [data-do=run]:enabled{background:#80e1c2;color:#103635;box-shadow:0 2px 6px #05131120}
+#mzIDE .ide-actions [data-do=run]:enabled:hover{background:#a1efd6}
+#mzIDE .ide-sub{padding:5px 18px;font-size:12px;min-height:41px;border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--floor) 60%,var(--desk))}
+#mzIDE .ide-sub select{font:600 12px Consolas,'Microsoft YaHei',monospace;padding:4px 8px;line-height:1.55;border-radius:5px}
+#mzIDE #ide-std{color:var(--blue);background:var(--raised)}
+#mzIDE #ide-path{border-left:1px solid var(--rule);padding:0 12px;margin-left:4px}
+#mzIDE #ide-notice{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50vw}
+#mzIDE #ide-status{display:flex;align-items:center;gap:6px}
+#mzIDE #ide-status:before,#mzIDE #ide-engine:before{content:"";width:6px;height:6px;display:inline-block;border-radius:50%;background:var(--accent)}
+#mzIDE #ide-status[data-error=true]:before{background:var(--bad)}
+#mzIDE .ide-sub [data-do=outline]{padding:4px 9px;margin-left:6px}
+#mzIDE .ide-sub [data-do=outline][aria-pressed=true]{color:var(--accent);background:var(--selected)}
+#mzIDE .ide-work{flex:1;min-height:0;min-width:0;display:flex;position:relative}
+#mzIDE #ide-source{min-width:0}
+#mzIDE .cm-editor .cm-content{padding-bottom:18vh}
+#mzIDE .cm-editor .cm-line{padding:0 16px}
+#mzIDE .cm-gutters{padding-left:6px;background:var(--desk)}
+#mzIDE .cm-lineNumbers .cm-gutterElement{font-size:.87em;line-height:1.9;min-width:32px}
+#mzIDE .cm-activeLine{background:color-mix(in srgb,var(--raised) 70%,transparent);box-shadow:inset 2px 0 color-mix(in srgb,var(--accent) 56%,transparent)}
+#mzIDE .cm-selectionBackground,#mzIDE .cm-focused .cm-selectionBackground{background:color-mix(in srgb,#5188dd 32%,var(--desk))}
+#mzIDE .cm-tooltip{border-radius:7px;box-shadow:0 9px 36px #060e202c;max-width:min(660px,78vw)}
+#mzIDE .cm-tooltip-autocomplete ul li{padding:4px 12px;font:14px/1.6 Consolas,'Microsoft YaHei UI',monospace}
+#mzIDE .cm-tooltip-autocomplete .cm-completionDetail{color:var(--second);font-style:normal;font-size:12px}
+#mzIDE .cm-tooltip-autocomplete [aria-selected=true] .cm-completionDetail{color:#c3dfda}
+#mzIDE .ide-hover,#mzIDE .cm-tooltip-lint{font:14px/1.65 Consolas,'Microsoft YaHei UI',monospace;color:var(--fg);padding:10px 14px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#mzIDE .cm-diagnostic{max-width:100%;padding:5px 10px}
+#mzIDE .cm-lint-marker{cursor:pointer}
+#mzIDE .cm-lintRange-error,#mzIDE .cm-lintRange-warning{background-image:none;text-decoration:underline wavy var(--bad);text-underline-offset:4px}
+#mzIDE .cm-lintRange-warning{text-decoration-color:var(--warn)}
+#mzIDE #ide-outline{width:clamp(182px,16vw,280px);border-left:1px solid var(--rule);background:color-mix(in srgb,var(--floor) 48%,var(--desk));overflow:auto;padding:0 9px 14px;flex:none}
+#mzIDE .ide-aside-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:1px;color:var(--second);padding:15px 9px 10px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+#mzIDE .ide-aside-title small{font:12px Consolas;background:var(--raised);border-radius:4px;min-width:20px;text-align:center;padding:2px 5px}
+#mzIDE :is(#ide-tree,#ide-issues,#ide-list) button{font:13px/1.65 "Microsoft YaHei UI",sans-serif;min-height:33px;width:100%;border:0;display:flex;align-items:center;text-align:left;gap:10px;padding:5px 10px;border-radius:5px;background:transparent;color:var(--fg);cursor:pointer}
+#mzIDE :is(#ide-tree,#ide-issues,#ide-list) button:hover{background:var(--raised)}
+#mzIDE :is(#ide-tree,#ide-issues,#ide-list) button.picked{background:var(--selected);color:var(--accent)}
+#mzIDE #ide-tree i{color:#b296ed;background:#9674dd1a;font:600 15px/18px Consolas;text-align:center;border-radius:4px;width:18px}
+#mzIDE #ide-tree button:is([data-kind="C"],[data-kind="S"]) i{color:var(--warn);background:#d6a64c1a}
+#mzIDE #ide-tree small,#mzIDE #ide-issues small{color:var(--second);font:12px Consolas;margin-left:auto}
+#mzIDE #ide-tree span,#mzIDE #ide-issues span{font:14px/1.5 Consolas,"Microsoft YaHei UI",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#mzIDE :is(#ide-tree,#ide-issues) p{font-size:12px;color:var(--second);padding:5px 10px}
+#mzIDE #ide-console{position:relative;max-height:calc(100dvh - 247px);border-top:1px solid var(--rule);background:color-mix(in srgb,var(--floor) 68%,var(--desk))}
+#mzIDE #ide-split{position:absolute;height:6px;top:0;left:0;right:0;cursor:ns-resize;touch-action:none;z-index:2}
+#mzIDE #ide-split:after{content:"";width:48px;height:3px;border-radius:5px;background:var(--rule);position:absolute;top:1px;left:calc(50% - 24px)}
+#mzIDE #ide-split:hover:after{background:var(--accent)}
+#mzIDE #ide-console .ide-tabs{padding:1px 14px;gap:12px;min-height:40px}
+#mzIDE #ide-console .ide-tabs button{font-size:13px;margin:0;border-radius:0;color:var(--second);height:37px;padding:3px 8px}
+#mzIDE #ide-console .ide-tabs button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+#mzIDE #ide-console #ide-count{font:12px/1.45 Consolas;padding:0 6px;border-radius:9px;background:var(--raised);color:inherit}
+#mzIDE #ide-result{font:12px/1.5 Consolas,'Microsoft YaHei UI';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;color:var(--second)}
+#mzIDE #ide-result[data-state=ok]{color:var(--accent)}
+#mzIDE #ide-result[data-state=busy]{color:var(--blue)}
+#mzIDE #ide-result[data-state=error],#mzIDE #ide-errors[data-level=error],#mzIDE #ide-issues [data-level=error] b{color:var(--bad)}
+#mzIDE #ide-errors[data-level=warning],#mzIDE #ide-issues [data-level=warning] b{color:var(--warn)}
+#mzIDE #ide-issues [data-level=info] b{color:var(--blue)}
+#mzIDE #ide-log,#mzIDE #ide-issues{margin:0;min-height:0;flex:1;overflow:auto;padding:9px 14px;font:14px/1.65 Consolas,'Microsoft YaHei UI';white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;color:var(--fg)}
+#mzIDE #ide-issues code{width:64px;color:var(--blue);font:13px Consolas;background:transparent}
+#mzIDE .ide-io label{gap:4px;padding:12px 22px}
+#mzIDE .ide-io :is(textarea,pre){font-size:16px;line-height:1.65;padding:0}
+#mzIDE .ide-io textarea::placeholder{font-size:13px;color:var(--second);opacity:.68}
+#mzIDE .ide-foot{padding:2px 12px;min-height:33px;gap:6px}
+#mzIDE #ide-engine{display:inline-flex;align-items:center;gap:7px;font:12px Consolas,"Microsoft YaHei UI";color:var(--second);padding:0 12px;border-inline:1px solid var(--rule);margin:0 5px}
+#mzIDE #ide-engine:not([data-live=true]):before{background:var(--second)}
+#mzIDE #ide-errors{font:13px Consolas,'Segoe UI Symbol';white-space:pre}
+#mzIDE #ide-picker{position:absolute;z-index:130;width:min(550px,92vw);top:56px;left:50%;transform:translateX(-50%);box-shadow:0 14px 48px #0308175c;border-radius:10px;background:var(--floor);border:1px solid var(--rule);padding:8px}
+#mzIDE #ide-filter{background:var(--desk);color:var(--fg);width:100%;height:34px;padding:6px 12px;font:14px "Microsoft YaHei UI";border:1px solid var(--accent);border-radius:6px}
+#mzIDE #ide-list{max-height:55vh;overflow:auto;margin-top:8px}
+#mzIDE #ide-list kbd{margin-left:auto;color:var(--second);white-space:nowrap}
+@media(max-width:1100px){#mzIDE .ide-actions{gap:1px}#mzIDE .ide-actions button{padding:7px}#mzIDE .ide-actions button:is([data-do=build],[data-do=format]) span,#mzIDE .ide-file small{display:none}}
+@media(max-width:900px){#mzIDE #ide-outline{position:absolute;z-index:14;right:0;top:0;bottom:0;background:var(--floor);box-shadow:-8px 4px 16px #09152842}#mzIDE .ide-head{padding-inline:7px;gap:6px}#mzIDE .ide-actions button{padding:5px}#mzIDE .ide-sub{padding-inline:7px}#mzIDE #ide-engine{padding-inline:5px}#mzIDE .ide-foot{gap:1px}#mzIDE .ide-foot>:last-child{display:none}#mzIDE .ide-head [data-do=close] span{display:none}}
+@media(max-width:735px){#mzIDE .ide-actions button span,#mzIDE .ide-actions i,#mzIDE .ide-sub [data-do=outline] span,#mzIDE #ide-path,#mzIDE .ide-foot #ide-lines{display:none}#mzIDE .ide-actions button:is([data-do=run],[data-do=save]){padding-inline:7px}#mzIDE #ide-engine{margin-right:auto}#mzIDE #ide-console .ide-tabs{gap:5px}}
+
+#mzIDE .cm-gutter{padding-block:0}
+#mzIDE .cm-lineNumbers .cm-gutterElement{line-height:1.9;display:flex;align-items:center;justify-content:flex-end}
+#mzIDE .cm-content{padding-top:14px}
+#mzIDE #ide-console .ide-tabs [data-do=fix]{background:var(--selected);color:var(--accent);border-radius:5px;height:26px;font-size:12px}
+#mzIDE #ide-console .ide-tabs [data-do=fix]:hover{filter:brightness(1.15)}
+#mzIDE #ide-result:empty:after{content:""}
+#mzIDE #ide-console .ide-tabs [data-do=x]{margin-left:0}
+#mzIDE .ide-io label span{font-size:12px;font-weight:600;letter-spacing:1px}
+#mzIDE .ide-io label span:before{content:">";padding-right:7px;color:var(--accent);font-family:Consolas}
+#mzIDE #ide-issues button:hover span{white-space:normal;overflow-wrap:anywhere}
+#mzIDE .ide-foot #ide-engine{white-space:nowrap}
+@media(max-width:735px){#mzIDE #ide-result{max-width:28vw}#mzIDE .ide-io label{padding:10px 12px}}
+/* 极夜星河 · the photo is painted once behind a transparent editor. */
+#mzIDE[data-tone=aurora]{--floor:#080f1c;--desk:#060f1d;--raised:#15273d;--rule:#22364d;--fg:#e4efff;--second:#a3b8d2;--accent:#80ebce;--selected:#113437;--bad:#ff929d;--warn:#ffd287;--blue:#8dcaff;--focus:#80e5d6}
+#mzIDE #ide-source{position:relative;isolation:isolate}
+#mzIDE #polar-scape{display:none;pointer-events:none;position:absolute;inset:0;overflow:hidden}
+#mzIDE[data-tone=aurora] #polar-scape{display:block;container-type:size}
+#mzIDE #polar-sky{position:absolute;height:100%;right:0;top:0;width:clamp(67%,152cqh,100%);background:var(--desk) url('/polar.png') center / 100% 100% no-repeat;opacity:var(--polar-brightness,.88);isolation:isolate;mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.1) 23%,rgba(0,0,0,.62) 49%,rgba(0,0,0,.95) 74%,#000 100%)}
+#mzIDE #ide-source:not(.polar-covered) #polar-sky{opacity:.08}
+#mzIDE #polar-sky canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#mzIDE #polar-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mzIDE #polar-sky.polar-still:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 42% 23% at 75% 32%,#25edaf77,transparent),linear-gradient(158deg,transparent 24%,#23aaed26 32%,#1cf9be55 43%,transparent 46%);mask-image:linear-gradient(black 30%,transparent 53%)}
+#mzIDE[data-tone=aurora] #ide-source .cm-editor{position:relative;background:transparent;color:#ecf4ff}
+#mzIDE[data-tone=aurora] :is(.ide-head,.ide-foot){background:linear-gradient(105deg,#0b1524,#080f1c 60%,#0a1a25)}
+#mzIDE[data-tone=aurora] .ide-head{border-color:#213248}
+#mzIDE[data-tone=aurora] .ide-sub{background:#0b1523}
+#mzIDE[data-tone=aurora] .ide-file svg{color:#7df2d0}
+#mzIDE[data-tone=aurora] .cm-gutters{background:#081323;color:#8da7c3;border-color:#1a2c43}
+#mzIDE[data-tone=aurora] .cm-activeLineGutter{color:#8df9da;background:#103137}
+#mzIDE[data-tone=aurora] .cm-activeLine{background:linear-gradient(90deg,rgba(71,197,173,.14),rgba(67,163,165,.12) 36%,rgba(43,148,171,.03) 74%,transparent);box-shadow:inset 2px 0 #72dfc4}
+#mzIDE[data-tone=aurora] .cm-content{color:#edf4ff;caret-color:#a6fff1}
+#mzIDE[data-tone=aurora] .cm-editor .cm-line{text-shadow:0 1px 2px #030a13b8}
+#mzIDE[data-tone=aurora] .cm-editor .cm-cursor{border-left:2px solid #aefff2}
+#mzIDE[data-tone=aurora] .cm-editor .cm-selectionBackground,#mzIDE[data-tone=aurora] .cm-editor.cm-focused .cm-selectionBackground{background:#20456b}
+#mzIDE[data-tone=aurora] .cm-editor .cm-selectionMatch{background:#35556b9c}
+#mzIDE[data-tone=aurora] .cm-editor .cm-matchingBracket{color:#cbfff1;background:#174745;outline-color:#65cfb4}
+#mzIDE[data-tone=aurora] .cm-editor .cm-foldPlaceholder{border-color:#385575;color:#aad5ec;background:#132b44}
+#mzIDE[data-tone=aurora] :is(.cm-tooltip,.cm-panels,#ide-help,#ide-picker){background:#101f32;box-shadow:0 12px 35px #02071144}
+#mzIDE[data-tone=aurora] #ide-outline{background:#0a1422}
+#mzIDE[data-tone=aurora] #ide-console{background:#091421}
+#mzIDE[data-tone=aurora] .ide-foot #ide-theme{gap:7px;color:var(--accent)}
+#mzIDE[data-tone=aurora] #ide-theme:before{content:'';width:16px;height:12px;background:linear-gradient(144deg,#253255 18%,#52a9cf 38%,#84ffd1 53%,#153b5c 61%,#1a2654);border-radius:3px;box-shadow:inset 0 0 0 1px #8cd8ff33}
+#mzIDE #ide-look{position:absolute;z-index:155;right:14px;bottom:44px;width:min(346px,96vw);max-height:calc(100dvh - 65px);overflow:auto;background:var(--floor);border:1px solid var(--rule);box-shadow:0 15px 64px #01061371,0 1px 8px #01061336;padding:16px 18px 12px;border-radius:12px;color:var(--fg);font-size:13px}
+#mzIDE #ide-look :is(header,footer,.p-switch,.p-slider){display:flex;align-items:center;justify-content:space-between;gap:14px}
+#mzIDE #ide-look header{margin:0 0 12px;padding:0;border:none;position:static;background:none;font-size:14px}
+#mzIDE #ide-look button{height:auto;min-width:0;margin:0;padding:4px 6px;border:0;box-shadow:none;background:none;cursor:pointer;font:inherit;color:var(--accent)}
+#mzIDE #ide-look :is(header,footer) button:hover{border-radius:4px;background:var(--raised)}
+#mzIDE #ide-look .p-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:5px}
+#mzIDE #ide-look .p-choices button{color:var(--second);padding:4px 4px 6px;font-size:12px;line-height:1.55;border-radius:8px;border:1px solid var(--rule);display:block;text-align:center}
+#mzIDE #ide-look .p-choices button:hover{background:var(--raised)}
+#mzIDE #ide-look .p-choices button[aria-pressed=true]{border-color:var(--accent);background:var(--selected);color:var(--accent)}
+#mzIDE .p-choices i{display:block;height:49px;position:relative;margin:0 0 5px;border-radius:4px;overflow:hidden;background:#182331}
+#mzIDE .p-choices [data-tone-choice=light] i{background:#edf4fa}
+#mzIDE .p-choices [data-tone-choice=aurora] i{background:linear-gradient(158deg,transparent 15%,#195eb04c 27%,#37ecaf88 42%,transparent 46%),url('/polar.png') center / cover}
+#mzIDE .p-choices i:after{content:'';position:absolute;inset:0;opacity:.85;background:linear-gradient(#79e3c9,#79e3c9) 9px 10px/23px 3px no-repeat,linear-gradient(#8ebeff,#8ebeff) 14px 18px/39px 3px no-repeat,linear-gradient(#b29aed,#b29aed) 14px 26px/29px 3px no-repeat,linear-gradient(#8ebeff,#8ebeff) 9px 34px/13px 3px no-repeat}
+#mzIDE [data-tone-choice=light] i:after{filter:brightness(.58)}
+#mzIDE [data-tone-choice=aurora] i:after{display:none}
+#mzIDE #ide-look .p-switch,#mzIDE #ide-look .p-slider{font:13px/1.5 "Microsoft YaHei UI",sans-serif;font-weight:400;margin:0;min-height:36px;color:var(--fg);white-space:nowrap;cursor:pointer}
+#mzIDE #ide-polar-controls{margin-top:14px;padding-top:8px;border-top:1px solid var(--rule)}
+#mzIDE #ide-look .p-slider{display:grid;grid-template-columns:60px 1fr 47px;gap:10px}
+#mzIDE #ide-look input[type=range]{appearance:auto;min-width:0;width:100%;border:0;margin:0;padding:0;height:5px;accent-color:var(--accent);cursor:pointer}
+#mzIDE #ide-look output{font:13px Consolas,monospace;text-align:right;color:var(--accent)}
+#mzIDE #ide-look #ide-motion{appearance:none;display:block;margin:0;padding:0;border:none;position:relative;width:34px;height:19px;border-radius:10px;box-shadow:none;background:#465368;cursor:pointer}
+#mzIDE #ide-look #ide-motion:checked{background:var(--accent)}
+#mzIDE #ide-look #ide-motion:before{content:'';position:absolute;width:13px;height:13px;border-radius:50%;left:3px;top:3px;background:white}
+#mzIDE #ide-look #ide-motion:checked:before{left:18px;background:#0b423e}
+#mzIDE #ide-look footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:10px;background:transparent}
+#mzIDE #ide-look footer small{font-size:12px;color:var(--second)}
+#mzIDE #ide-look footer button{font-size:12px}
+@media(max-width:735px){#mzIDE[data-tone=aurora] .ide-foot #ide-engine{font-size:11px}#mzIDE[data-tone=aurora] .ide-foot{padding-inline:6px}#mzIDE[data-tone=aurora] .ide-foot #ide-theme{flex-shrink:0}}

@@ -14,7 +14,15 @@ import { buildIntro } from './lib/prompts.mjs';
 
 const contentSecurity = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: http: data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const assets = new Map([
- ...['space.js','plus.js','cpp.js','katex.min.js'].map(x=>['/'+x,['web/'+x,'text/javascript']]),
+ ...['polar-light.js','cpp-link.js','inline-code.js','code-studio.js'].map(x=>['/'+x,['web/'+x,'text/javascript']]),
+ ['/code-studio.css',['web/code-studio.css','text/css']],
+ ...['keys.js','landscape.js'].map(x=>['/'+x,['web/'+x,'text/javascript']]),
+ ...['nature.png','night.png','polar.png'].map(x=>['/'+x,['web/'+x,'image/png']]),
+ ...['cos0.webp','cos1.webp','cos2.webp'].map(x=>['/'+x,['web/'+x,'image/webp']]),
+ ['/keys.wav',['web/keys.wav','audio/wav']],
+ ['/landscape.css',['web/landscape.css','text/css']],
+ ['/realm.css',['web/realm.css','text/css']],
+ ...['realm.js','space.js','plus.js','cpp.js','katex.min.js'].map(x=>['/'+x,['web/'+x,'text/javascript']]),
  ['/plus.css',['web/plus.css','text/css']],
   ['/local-images.js', ['web/local-images.js', 'text/javascript']],
   ['/', ['web/index.html', 'text/html']], ['/index.html', ['web/index.html', 'text/html']],
@@ -109,6 +117,17 @@ export function createStudioServer({ config, provider = createProvider(config), 
         const data=await body(req,16000000);
         const {plus}=await import('./lib/plus.mjs');
         const ctrl=new AbortController();res.on('close',()=>ctrl.abort());
+        if (data.op === 'ai' && data.stream === true) {
+          res.writeHead(200, {'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store'});
+          const send = frame => res.write(JSON.stringify(frame)+'\n');
+          try {
+            const result = await plus(data,store,provider,ctrl.signal,delta=>send({delta}));
+            send({result});
+          } catch (e) {
+            if (!res.destroyed) send({error:e instanceof StudioError ? e.message : '生成中断，请重试。'});
+          }
+          return res.end();
+        }
         return reply(res,200,await plus(data,store,provider,ctrl.signal));
       }
       if(verb==='POST' && pathname==='/api/extract'){
@@ -123,7 +142,17 @@ export function createStudioServer({ config, provider = createProvider(config), 
       if (verb === 'GET' && pathname.startsWith('/images/')) return await sendImage(res, pathname.slice(1));
       if (['GET', 'HEAD'].includes(verb) && assets.has(pathname)) {
         const [file, mime] = assets.get(pathname);
-        const contents = await readFile(join(root, file));
+        let contents = await readFile(join(root, file));
+        if(file==='web/index.html'){
+          // CodeMirror inserts its own scoped theme stylesheet via style-mod.
+          const nonce=randomBytes(18).toString('base64');
+          res.setHeader('Content-Security-Policy',contentSecurity.replace("style-src 'self'", "style-src 'self' 'nonce-"+nonce+"'"));
+          contents=contents.toString('utf8').replace('src="/app.js"','src="/app.js" nonce="'+nonce+'"');
+        }
+        if (/^(image|audio)\//.test(mime) && mime!=='image/svg+xml') {
+          res.writeHead(200,{'Content-Type':mime,'Content-Length':contents.length,'Cache-Control':'private, max-age=86400'});
+          return res.end(verb==='HEAD'?undefined:contents)
+        }
         res.writeHead(200, { 'Content-Type': `${mime}; charset=utf-8`, 'Cache-Control': 'no-cache' });
         return res.end(verb === 'HEAD' ? '' : contents);
       }
@@ -198,8 +227,10 @@ export function createStudioServer({ config, provider = createProvider(config), 
         const id = randomUUID();
         const ctrl = new AbortController();
         const job = { id, state: 'running', stage: 'source', createdAt: new Date().toISOString(), ctrl };
+        job.waiters = new Set();
+        const notify = () => { for (const wake of job.waiters) wake(); };
         jobs.set(id, job);
-        runJob({ id, mode: input.mode, input, signal: ctrl.signal, stage: (step, info) => Object.assign(job, { stage: step }, info), store, provider, reader })
+        runJob({ id, mode: input.mode, input, signal: ctrl.signal, stage: (step, info) => { Object.assign(job, { stage: step }, info); notify(); }, store, provider, reader })
           .then((result) => { job.state = 'done'; job.result = result; })
           .catch((error) => {
             if (ctrl.signal.aborted) job.state = 'cancelled';
@@ -208,7 +239,7 @@ export function createStudioServer({ config, provider = createProvider(config), 
               job.error = { code: error instanceof StudioError ? error.code : 'unexpected', message: error instanceof StudioError ? error.message : '处理过程遇到异常。请换用正文粘贴，或稍后重试。' };
               if (!(error instanceof StudioError)) console.error('[文章任务]', error.name, error.code || 'unexpected');
             }
-          }).finally(() => { job.finishedAt = Date.now(); });
+          }).finally(() => { job.finishedAt = Date.now(); notify(); });
         return reply(res, 202, clientJob(job));
       }
       if (pathname.startsWith('/api/jobs/')) {
@@ -218,7 +249,24 @@ export function createStudioServer({ config, provider = createProvider(config), 
           if (job.state === 'running' && job.stage !== 'save') job.ctrl.abort();
           return reply(res, 200, clientJob(job));
         }
-        if (verb === 'GET') return reply(res, 200, clientJob(job));
+        if (verb === 'GET') {
+          const wait = new URL(req.url, origin).searchParams.get('wait');
+          if (job.state === 'running' && (wait === job.stage || wait === 'any')) {
+            await new Promise(resolve => {
+              function wake() {
+                clearTimeout(timer);
+                job.waiters.delete(wake);
+                res.off('close',wake);
+                resolve();
+              }
+              const timer = setTimeout(wake, 2000);
+              job.waiters.add(wake);
+              res.once('close',wake);
+            });
+          }
+          if (!res.destroyed) return reply(res, 200, clientJob(job));
+          return;
+        }
       }
       if (verb === 'PATCH' && pathname.startsWith('/api/learning/')) {
         const change = await body(req, 5000);

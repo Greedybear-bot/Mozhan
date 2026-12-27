@@ -1,0 +1,66 @@
+/* Scenic edition. The full-resolution atlas is clipped to one unscaled aspect
+   ratio. Text and controls stay in the document, independent of the canvas. */
+#landscape{display:none;pointer-events:none;position:absolute;inset:0;overflow:hidden;isolation:isolate;z-index:0;contain:strict;background:var(--side,#0d1932)}
+.cinematic:is(.stars,.themed) #write:not(.focused-writing) #landscape{display:block}
+#landscape .exposure{position:absolute;background-size:100% 100%;background-repeat:no-repeat}
+#landscape canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#landscape:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--mist),.98) 0%,rgba(var(--mist),.78) 28%,rgba(var(--mist),.1) 59%,transparent 80%),linear-gradient(0deg,rgba(var(--mist),.24),transparent 30%);opacity:var(--veil,.62)}
+body.cinematic{--mist:12,18,42;--title:#f2f4ff;--tag:#dcdffe;--inlay:#c7cfee;--film-rule:#758ac03b}
+body.cinematic[data-skin="0"]{--mist:232,245,235;--title:#122f2b;--tag:#245a47;--inlay:#294e43;--film-rule:#28574b22;--paper:#fbfcf8;--bg:#e6eeea;--side:#dbeae3}
+body.cinematic[data-skin="1"]{--mist:6,25,48;--tag:#91eada;--title:#eefbff;--a:#8edfcf;--wash:#183e4c;--side:#0b1c31;--bg:#071629;--paper:#11243b;--ink:#dcf0fa;--mut:#a1bccd}
+body.cinematic[data-skin="2"]{--mist:255,237,230;--title:#552339;--tag:#80324c;--inlay:#69354a;--film-rule:#92586825;--side:#f8e4e3;--bg:#faeeed}
+body.cinematic[data-skin="3"]{--mist:219,242,252;--title:#0b3451;--tag:#114e69;--inlay:#244f67;--film-rule:#185c7d26;--bg:#e5f1f7;--side:#eaf5fa}
+body.cinematic[data-skin="4"]{--mist:18,10,40;--tag:#81fbe7;--title:#fdf0ff;--side:#161027;--paper:#1c1531;--bg:#100b20}
+body.cinematic[data-skin="5"]{--mist:255,242,210;--title:#342319;--tag:#753b21;--inlay:#4c3322;--film-rule:#502c192b;--side:#eee6d4;--bg:#f4efe4;--paper:#fffaf0;--a:#883e27}
+body.cinematic[data-skin="6"]{--mist:5,19,32;--title:#ffedd5;--tag:#ffc487;--inlay:#e2d4c6;--bg:#0e1924;--side:#101f2a;--paper:#162531;--wash:#253948;--line:#364751;--mut:#afc3cf;--ink:#e7e6df}
+body.cinematic[data-skin="7"]{--mist:9,13,35;--tag:#ffe2b6;--title:#fff6ea;--inlay:#f1e6de}
+body.cinematic #write :is(#skinCover,#cosmos,#rLight),body.cinematic .sidebar :is(#skinSide,#astro),body.cinematic #write .stellar-hero:after{display:none!important}
+body.cinematic:is(.stars,.themed) #write:not(.focused-writing) .stellar-hero{
+ height:clamp(132px,21.5vh,270px)!important;box-sizing:border-box;padding:0;isolation:isolate;border-bottom:1px solid var(--film-rule)
+}
+body.cinematic:is(.stars,.themed) #write:not(.focused-writing) .stellar-tag{display:flex;align-items:center;gap:11px;position:relative;z-index:1;letter-spacing:.15em;font:600 12px/1.6 "Microsoft YaHei UI",sans-serif;letter-spacing:.14em;color:var(--tag);text-shadow:0 1px 5px rgba(var(--mist),.96);pointer-events:none}
+body.cinematic .stellar-tag:before{content:"";width:20px;height:1px;background:currentColor}
+body.cinematic:is(.stars,.themed) #write:not(.focused-writing) #draft-title{font-size:clamp(23px,2.1vw,36px);color:var(--title);padding:7px 0;letter-spacing:.025em;background:transparent;text-shadow:0 0 7px rgba(var(--mist),.95),0 1px 3px rgba(var(--mist),.84)}
+body.cinematic:is(.stars,.themed) #write:not(.focused-writing) #draft-title::placeholder{color:var(--inlay);opacity:1}
+body.cinematic:is(.stars,.themed) #write:not(.focused-writing) #draft-title:focus{background:linear-gradient(90deg,rgba(var(--mist),.85),rgba(var(--mist),.46));box-shadow:0 0 0 7px rgba(var(--mist),.26);border-radius:4px}
+body.cinematic:is(.stars,.themed) #write .stellar-hero:has(#draft-title:not(:placeholder-shown)) #landscape:after{background:linear-gradient(90deg,rgba(var(--mist),.98),rgba(var(--mist),.8) 44%,rgba(var(--mist),.33));opacity:calc(.54 + .46 * var(--veil))}
+body.cinematic:is(.stars,.themed) .layout .sidebar{background-image:linear-gradient(170deg,transparent 52%,rgba(var(--mist),.28))!important}
+body.cinematic:is(.stars,.themed) .sidebar:after{content:"";position:absolute;bottom:0;left:0;right:0;height:min(46%,445px);pointer-events:none;z-index:-1;background:var(--shot) calc(var(--aim)*100%) calc(var(--band)*100%/3) / auto 408% no-repeat;opacity:.29;mask-image:linear-gradient(transparent,#000 38%,#000 65%,transparent)}
+body.cinematic #write .manuscript{box-shadow:0 5px 22px #080f2011;border-width:1px}
+body.cinematic #write #viewStar{z-index:4}
+body.cinematic #skinGrid button{border-radius:9px;justify-content:flex-start;padding:5px 6px;gap:7px;display:flex;align-items:center}
+body.cinematic #skinGrid button:before,body.cinematic #realm .rSkins button i,body.cinematic #realm .rGrid button i{
+ background-image:var(--shot);background-size:auto 408%;background-position:calc(var(--aim)*100%) calc(var(--band)*100%/3);background-repeat:no-repeat;display:block
+}
+body.cinematic #skinGrid button:before{width:37px;height:32px;border-radius:5px;flex-shrink:0}
+body.cinematic #realm .rGrid button i{height:65px}
+body.cinematic #realm .rGrid button i:before,body.cinematic #realm .rGrid button i:after{display:none}
+body.cinematic #realm .rSkins button{border-radius:10px;padding:0 0 6px;overflow:hidden}
+body.cinematic #realm .rSkins button i{margin:0 0 6px;border-radius:0;height:47px;width:100%}
+body.cinematic #realm .rSkins button[aria-pressed=true]{box-shadow:0 0 0 1px #8ed8c0}
+#realm #rHear{margin-top:12px;background:#264949;color:#c3f5e6;border-color:#487374}
+#stellarSettings .filmLabel{margin:8px 0;color:#d1deeb}
+@media(max-height:650px){body.cinematic:is(.stars,.themed) #write:not(.focused-writing) .stellar-hero{height:112px!important}}
+@media(max-width:900px){body.cinematic #landscape:after{opacity:.94}body.cinematic #write:not(.focused-writing) .stellar-tag{font-size:10px}}
+
+body.cinematic:is(.stars,.themed) #write .stellar-hero:is(:has(#draft-title),:has(#draft-title:not(:placeholder-shown))) #landscape:after{
+ background:linear-gradient(90deg,rgba(var(--mist),.98),rgba(var(--mist),.88) var(--edge,37%),rgba(var(--mist),.14) calc(var(--edge,37%) + 16%),transparent calc(var(--edge,37%) + 26%));
+ opacity:var(--veil)
+}
+body.cinematic #write .stellar-hero #draft-title:focus{box-shadow:none}
+body.cinematic[data-skin="6"] #write .stellar-hero #draft-title{font-weight:600}
+#write:not(.focused-writing) .stellar-hero #landscape .exposure{pointer-events:none}
+.cinematic #realm .rGrid button i{transition:filter .15s}
+#keyGlints{position:fixed;inset:0 auto auto 0;z-index:24;pointer-events:none}
+#keyGlints canvas{position:absolute;top:0;left:0;pointer-events:none;transform-origin:center}
+
+body.cinematic:is(.stars,.themed) #home .hero{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--film-rule);background:rgb(var(--mist));box-shadow:0 12px 26px #0e162510}
+body.cinematic:is(.stars,.themed) #home .hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,rgba(var(--mist),.98) 0%,rgba(var(--mist),.86) 28%,transparent 68%),var(--shot) calc(var(--aim)*100%) calc(var(--band)*100%/3) / auto 408% no-repeat}
+body.cinematic #home .hero h1{color:var(--title);font-size:clamp(23px,2.4vw,36px);text-shadow:0 2px 6px rgba(var(--mist),.7)}
+body.cinematic #home .hero :is(small,p){color:var(--tag);letter-spacing:.07em}
+body.cinematic #home .hero .bar button{box-shadow:0 2px 7px rgba(var(--mist),.22)}
+body.cinematic #home .hero small{font-size:13px;font-weight:600}
+@media(max-width:1120px){body.cinematic:is(.stars,.themed) #home .hero:before{opacity:.70}}
+body.cinematic #orbit svg .moon{transform-box:view-box}
+#write:not(.focused-writing) #draft-title:focus{outline-offset:3px}
+

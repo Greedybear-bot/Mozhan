@@ -8,6 +8,32 @@ import { buildRequest } from './prompts.mjs';
 const compact = (s, max) => typeof s === 'string' ? s.trim().slice(0, max) : '';
 const lines = (list, limit = 10) => (Array.isArray(list) ? list : []).map((s) => compact(s, 400)).filter(Boolean).slice(0, limit);
 
+async function readAnswer(response, onDelta) {
+  let buffer = '', answer = '';
+  const incomplete = () => new StudioError('回答未完整生成，请重试。', 'provider_incomplete', 502);
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    buffer += chunk;
+    const events = buffer.split(/\r?\n\r?\n/);
+    buffer = events.pop();
+    for (const event of events) {
+      const data = event.split(/\r?\n/).filter(s=>s.startsWith('data:')).map(s=>s.slice(5)).join('\n').trim();
+      if (!data || data === '[DONE]') continue;
+      const frame = JSON.parse(data);
+      if (frame.type === 'response.output_text.delta' && typeof frame.delta === 'string') {
+        answer += frame.delta;
+        onDelta(frame.delta);
+      }
+      if (['error','response.failed','response.incomplete'].includes(frame.type)) throw incomplete();
+      if (frame.type === 'response.completed') {
+        const text = answer || frame.response?.output?.flatMap(x=>x.content || []).filter(x=>x.type==='output_text').map(x=>x.text).join('');
+        if (!text) throw incomplete();
+        return {text};
+      }
+    }
+  }
+  throw incomplete();
+}
+
 export function createProvider(config, { fetchApi = fetch } = {}) {
   if (config.kind === 'chatgpt') return chatProvider(config);
   async function request(payload, signal) {
@@ -29,8 +55,22 @@ export function createProvider(config, { fetchApi = fetch } = {}) {
     };
     if (/^(gpt-[56]|o[134])\b|^gpt-6\./i.test(config.model)) payload.reasoning = { effort: 'low' };
     try {
-      let response = await request(payload, signal);
+      const streaming = mode === 'assistant' && typeof prompt.onDelta === 'function';
+      let response = await request(streaming ? {
+        ...payload, stream:true, text:{format:{type:'text'}},
+        instructions:prompt.instructions.replace('仅返回 text。','直接输出回答正文，无需 JSON 包装。')
+      } : payload, signal);
+      if (streaming && response.ok && response.headers.get('content-type')?.includes('text/event-stream')) {
+        return await readAnswer(response,prompt.onDelta);
+      }
       let json = await response.json().catch(() => null);
+      if (streaming && [400,422].includes(response.status) && /stream|text.format/i.test(JSON.stringify(json?.error))) {
+        response = await request(payload,signal);
+        json = await response.json().catch(()=>null);
+      } else if (streaming && response.ok && json?.status !== 'incomplete') {
+        const text = json?.output_text || json?.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('');
+        if (text) return {text};
+      }
       const incompatibility = JSON.stringify(json?.error || {}).slice(0, 2200);
       if ([400, 422].includes(response.status) && /(?:json_schema|structured output|text\.format)/i.test(incompatibility) && /(?:support|incompatib|unknown)/i.test(incompatibility)) {
         const fallback = { ...payload, instructions: `${payload.instructions}\n必须输出合法 JSON，属性和类型按以下模式。\n${JSON.stringify(prompt.schema)}`, text: { format: { type: 'json_object' } } };

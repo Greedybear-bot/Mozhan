@@ -1,0 +1,107 @@
+#realm{width:min(815px,96vw);height:min(636px,94dvh);max-height:94dvh;max-width:96vw;padding:0;border:1px solid #ffffff26;color:#ecf1f4;color-scheme:dark;background:#151e2b;border-radius:20px;box-shadow:0 25px 95px #03091770;font:14px/1.5 "Microsoft YaHei UI",sans-serif;overflow:hidden;--ink:#edf5fc;--paper:#182330;--mut:#b1c2d3}
+#realm[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:rIn .18s ease-out}
+#realm::backdrop{background:#060e1e80}
+#realm :is(button,select,input){font:inherit;letter-spacing:0;color:inherit;min-width:0;max-width:100%;box-sizing:border-box}
+#realm button,#realm select,#rName{background:#233142;border:1px solid #ffffff18;border-radius:9px;padding:8px 14px;cursor:pointer;line-height:1.45}
+#realm button:hover,#realm select:hover{background-color:#33465b}
+#realm :focus-visible{outline:2px solid #9ce3d2;outline-offset:2px}
+#realm header,#realm footer,#realm header div,.rBody,.rSave,.rRow{display:flex;align-items:center;gap:10px}
+#realm header{justify-content:space-between;padding:16px 23px;border-bottom:1px solid #ffffff14;background:linear-gradient(103deg,#1b303b,#192233)}
+#realmHeading{font-size:20px;letter-spacing:2px}
+#realm header small,#rStatus,#realm .rNote,#realm .rGrid small{color:#adbfce;font-size:12px}
+#realm header small{padding-left:14px;border-left:1px solid #ffffff30}
+#realm #realmClose{font:24px/1 sans-serif;background:none;border:none;padding:5px 10px}
+#realm footer{padding:13px 22px;border-top:1px solid #ffffff14}
+#rStatus{flex:1}
+#realm #rDone,#realm #rSave,#realm #realmPlay[aria-pressed=true]{background:#a7e2d1;color:#153730;font-weight:bold}
+#realm #rDone{padding-inline:25px}
+.rBody{align-items:stretch;min-height:0;gap:0}
+#realm nav{background:#101926;padding:18px 12px;width:170px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;overflow:auto}
+#realm nav button{display:flex;align-items:center;text-align:left;gap:12px;background:none;border-color:transparent;color:#b2c3d6;padding:11px 14px;flex:none}
+#realm nav svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#realm nav button[aria-pressed=true],#realm nav button:hover{background:#233d44;color:#b8f2df}
+#rContent{flex:1;min-width:0;overflow:auto;padding:21px 28px;scrollbar-color:#435667 transparent;scrollbar-width:thin}
+#realm h3,#realm h4{font-size:17px;font-weight:600;margin:0 0 14px;color:#f2f7fc}
+#realm h4{font-size:14px;margin:19px 0 10px}
+#realm .rNote{margin:16px 0;line-height:1.9}
+.rGrid,.rSkins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#realm .rGrid button{padding:0 0 10px;overflow:hidden;text-align:left}
+#realm .rGrid :is(b,small){display:block;margin:6px 12px 0}
+#realm .rGrid small{margin-top:2px}
+#realm .rGrid i{display:block;height:58px;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 74% 36%,#fffce3 0 8px,transparent 9px),linear-gradient(155deg,var(--night),var(--dawn));--night:#172050;--dawn:#a393dd;--hill:#202752}
+.rGrid button:nth-child(2){--a1:#233449;--a2:#a8b8bb;--a3:#273a4b}
+.rGrid button:nth-child(3){--a1:#c985a1;--a2:#ffe5d4;--a3:#995676}
+.rGrid button:nth-child(4){--a1:#759392;--a2:#e7e7ce;--a3:#254447}
+.rGrid button:nth-child(5){--a1:#4384ad;--a2:#b7eadf;--a3:#1b6480}
+.rGrid button:nth-child(6){--a1:#b47856;--a2:#f4d79a;--a3:#633f39}
+#realm .rGrid button i{--night:var(--a1,#172050);--dawn:var(--a2,#a393dd);--hill:var(--a3,#202752)}
+.rGrid i:before,.rGrid i:after{content:"";position:absolute;inset:0;background:var(--hill);clip-path:polygon(0 41%,15% 63%,28% 50%,50% 75%,67% 63%,80% 78%,100% 51%,100% 100%,0 100%)}
+.rGrid i:before{opacity:.45;transform:scaleX(-1) translateY(-12px);bottom:-12px}
+.rGrid button:nth-child(2) i:after{clip-path:polygon(0 45%,18% 45%,18% 70%,28% 70%,28% 30%,40% 30%,40% 65%,60% 65%,60% 50%,70% 50%,70% 72%,88% 72%,88% 45%,100% 45%,100% 100%,0 100%)}
+.rGrid button:last-child i:after{clip-path:polygon(0 75%,17% 75%,17% 41%,31% 41%,31% 56%,46% 56%,46% 29%,56% 29%,56% 83%,84% 83%,84% 60%,100% 60%,100% 100%,0 100%)}
+.rSave{margin:7px 0}
+#rName,#realm [data-load]{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#realm #rName{cursor:text;background:#101926;padding:9px 14px}
+.rSkins{grid-template-columns:repeat(4,1fr);margin-bottom:8px}
+#realm .rSkins button{padding:9px 3px;font-size:13px}
+.rSkins i{display:inline-block;width:9px;height:9px;background:var(--tone);border-radius:50%;margin-right:6px}
+#realm .rSkins [aria-pressed=true]{border-color:#8ed8c0;color:#bff4e4}
+#realm .rRow{min-height:50px;margin:0;font-weight:400;color:#e1eaf5;border-bottom:1px solid #ffffff10;justify-content:space-between}
+.rRow span{flex:1}
+#realm .rRow input{accent-color:#8dd4bf;cursor:pointer;margin:0}
+#realm .rRow input[type=range]{width:43%;padding:0}
+#realm .rRow input[type=checkbox]{width:18px;height:18px}
+#realm .rRow input[type=color]{width:60px;height:29px;padding:0;border:none}
+#realm .rRow select{min-width:145px;padding:5px 9px}
+.rRow output{width:66px;text-align:right;color:#a5e4d0;font-variant-numeric:tabular-nums}
+#rPerf{margin-top:25px;color:#a5e4d0}
+@media(max-width:720px){
+ .rBody{flex-direction:column}#realm nav{flex-direction:row;width:auto;padding:6px}
+ #realm nav button{padding:7px}#rContent{padding:14px}.rGrid,.rSkins{grid-template-columns:repeat(2,1fr)}
+ #realm footer{padding:9px}#realm header small{display:none}
+}
+#write .manuscript .editor-paper{--gutter:max(var(--pad),(100% - var(--r-width,1150px))/2)}
+#write.rType .rich-editable{padding-bottom:70vh}
+#write .rich-editable.rDim>:not([data-r-active]){opacity:var(--r-dim)}
+#write .rich-editable.rCustom{caret-color:transparent!important}
+#rCaret{pointer-events:none;position:fixed;inset:0 auto auto 0;width:var(--r-weight);background:var(--r-color);z-index:22;border-radius:1px}
+#rCaret[data-kind="2"]{animation:rBlink 1.3s ease-in-out infinite alternate}
+#rCaret[data-kind="3"]{box-shadow:0 0 7px 1px var(--r-color)}
+#rCaret[data-kind="4"],#rCaret[data-kind="5"]{width:10px}
+#rCaret[data-kind="5"]{opacity:.47}
+#write :is(.draft-actions,#editor-toolbar,#tabline,.picture-tip,.outline-panel),#catM{transition:opacity .24s}
+#write.rFade :is(.draft-actions,#editor-toolbar,#tabline,.picture-tip,.outline-panel):not(:hover):not(:focus-within){opacity:.12}
+#catM{scale:var(--r-pet);transform-origin:center bottom;opacity:var(--r-alpha)}
+#catM[data-avoid]{opacity:.04;pointer-events:none}
+#catM[data-mood=erase] svg{transform:rotate(-12deg);transition:transform .2s}
+#catM[data-busy]:not([data-quiet])::after{content:"···";position:absolute;top:-15px;left:30%;background:#233647;color:white;letter-spacing:4px;padding:0 6px;border-radius:9px;animation:rBlink .7s infinite alternate}
+#catM[data-mood=saved] svg>g>path:first-child{transform-origin:77px 88px;animation:rTail .22s alternate 4}
+#catM[data-quiet] *,html.rStatic #catM *{animation:none!important}
+#rLight{position:absolute;inset:0 -14%;z-index:1;pointer-events:none;opacity:var(--r-depth);background-size:100% 100%;animation:rGlow calc(var(--r-pace)*14s) ease-in-out infinite alternate}
+body[data-skin="0"] #rLight{background-image:radial-gradient(ellipse at 55% 80%,#fcffeda8,transparent 48%)}
+body[data-skin="1"] #rLight{background-image:linear-gradient(122deg,transparent 22%,#5ae4fb4d 37%,#ab75ed30 45%,transparent 57%)}
+body[data-skin="2"] #rLight{background-image:radial-gradient(ellipse at 34% 15%,#ffefbcab,transparent 30%),linear-gradient(115deg,transparent 30%,#ff599c30,transparent 62%)}
+body[data-skin="3"] #rLight{background-image:conic-gradient(from 245deg at 81% 44%,transparent,#fff7b79e 10deg,transparent 18deg)}
+body[data-skin="4"] #rLight{background-image:repeating-linear-gradient(0deg,#9571ed2e 0 1px,transparent 1px 5px);animation-timing-function:steps(12)}
+body[data-skin="5"] #rLight{background-image:linear-gradient(105deg,transparent 30%,#b584443d 45%,transparent 65%)}
+body[data-skin="6"] #rLight{background-image:radial-gradient(ellipse at 52% 84%,#ffab4a6b,transparent 22%),linear-gradient(117deg,transparent 40%,#b8daff30 45%,transparent 50%)}
+body[data-skin="7"] #rLight{background-image:radial-gradient(ellipse at 43% 65%,#bb7bff55,transparent 38%),radial-gradient(ellipse at 55% 6%,#74dcff61,transparent 32%)}
+body:not(:has(#motion:checked)) #rLight,#write.focused-writing #rLight,#write.rFade #rLight{animation-play-state:paused}
+#write .stellar-hero #draft-title{z-index:2;position:relative}
+#realm button,#write button,.sidebar button{transition:background-color .14s,color .14s,box-shadow .14s}
+#realm button:active,#write button:active{translate:0 1px}
+#assistant-mz:not([hidden]),#typeLab[open],#mzbox[open],#stellarSettings:popover-open{animation:rIn .17s ease-out}
+@keyframes rGlow{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+@keyframes rIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes rBlink{to{opacity:.28}}
+@keyframes rTail{to{transform:rotate(-18deg)}}
+html.rStatic body *:not(.spinner),html.rStatic body *:before,html.rStatic body *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{animation:none!important;transition:none!important}}
+
+body[data-skin="-1"] #rLight,html.rStatic #glow-mz,body:has(.rCustom) #glow-mz{display:none}
+body:has(#write.rFade) #rLight{opacity:.1}
+#realm .rGrid button:hover i{filter:brightness(1.12)}
+#write .rich-editable.rDim>[data-r-active]{opacity:1}
+#write.rFade #rLight{animation-play-state:paused}
+#realm[open]~#rCaret{display:none}
+

@@ -1,3 +1,4 @@
+import {runSnippet} from './cpp-link.js'
 import {space} from './space.js';
 import {colorPreview} from './editor-vendor.js';
 const $=id=>document.getElementById(id), q=(s,r=document)=>r.querySelector(s)
@@ -12,6 +13,19 @@ export function upgrade({writer:w,api,toast,go,refreshDrafts}){
  function act(id,fn){$(id).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e)}catch(e){if(box.open){let m=box.querySelector('.spaceErr')||document.createElement('p');m.className='spaceErr';m.textContent=e.message;box.querySelector('header').after(m)}else toast(e.message)}finally{b.disabled=false}}}
  const box=document.createElement('dialog');box.id='mzbox';document.body.append(box)
  function show(title,html){box.innerHTML='<header><b>'+title+'</b><button id="mx">关闭 ×</button></header>'+html;box.showModal();box.onpaste=null;$('mx').onclick=()=>box.close()}
+ let loading=false
+ ed.openStudio=async position=>{
+  if(loading||!Number.isInteger(position)||position<0||position>=ed.state.doc.content.size||$('mzIDE'))return
+  const draft=w.activeId,source=ed.state.doc.nodeAt(position)
+  loading=true
+  try{
+   const {enterCode}=await import('./code-studio.js')
+   if(w.activeId===draft&&!$('write').hidden&&position<=ed.state.doc.content.size&&ed.state.doc.nodeAt(position)===source)
+     enterCode({writer:w,position,api,run})
+   else toast('文章已变更，请重新展开代码块')
+  }catch(error){console.error(error);toast('代码编辑器未能打开，请重新启动墨栈')}
+  finally{loading=false}
+ }
  space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,set,day});
  const prefs=()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/^(mz\.|article-studio\.)/.test(k)&&!k.includes('recovery')))
  async function backup(){let r=await post({op:'backup',settings:prefs()});localStorage.setItem('mz.back',Date.now());return r.path}
@@ -95,7 +109,7 @@ export function upgrade({writer:w,api,toast,go,refreshDrafts}){
  if(!log.isConnected||!box.open)return
  try{const j=await api('/api/jobs',{method:'POST',body:{mode:'learn',url,focusAreas,direction:$('direction').value,saveHistory:true}})
  log.textContent+='正在学习 '+url+'\n'
- for(let i=0;i<510;i++){await new Promise(r=>setTimeout(r,1100));const t=await api('/api/jobs/'+j.id)
+ for(let i=0;i<510;i++){const t=await api('/api/jobs/'+j.id+'?wait=any');if(t.state==='cancelled')return
  if(t.result){rules.push(t.result.rules);log.textContent+='已完成\n';break}
  if(t.error)throw Error(t.error.message||'学习失败');if(!box.open||!log.isConnected)return}
  }catch(e){log.textContent+=e.message+'\n'}}
@@ -106,10 +120,29 @@ export function upgrade({writer:w,api,toast,go,refreshDrafts}){
  drawer.innerHTML='<header><b>✦ 写作助手</b><button id="hideai">×</button></header><small>发送时附上当前文章和写作偏好，使用已配置模型。</small><div id="chat"></div><textarea id="question" placeholder="结合文章提问，或要求生成修改稿"></textarea><div class="bar"><button id="sendai">发送</button><button id="useai">插入回答</button><button id="learnai">对比修改</button></div>'
  const chats=new Map()
  function chat(){if(!chats.has(w.activeId))chats.set(w.activeId,[]);return chats.get(w.activeId)}
- function showChat(){$('chat').textContent=chat().map(x=>x.role+'　'+x.text).join('\n\n');$('chat').scrollTop=$('chat').scrollHeight}
+ function showChat(preview){const rows=typeof preview==='string'?[...chat(),{role:'墨栈',text:preview}]:chat();$('chat').textContent=rows.map(x=>x.role+'　'+x.text).join('\n\n');$('chat').scrollTop=$('chat').scrollHeight}
  addEventListener('change-mz',showChat);act('ask',()=>{drawer.hidden=!drawer.hidden;showChat()});act('hideai',()=>drawer.hidden=true)
  act('sendai',async()=>{const ask=$('question').value.trim();if(!ask)return;const c=chat();c.push({role:'我',text:ask});$('question').value='';showChat();$('sendai').textContent='思考中…'
- try{const answer=await ai(ask,{article:ed.getText(),title:w.doc().title,history:c.slice(-6)});c.push({role:'墨栈',text:answer})}finally{showChat();$('sendai').textContent='发送'}})
+ let preview='', repaint;
+ $('useai').disabled=$('learnai').disabled=true
+ try {
+   const data={article:ed.getText(),title:w.doc().title,history:c.slice(-7,-1)}
+   const {text}=await api('/api/plus',{method:'POST',body:{op:'ai',stream:true,text:JSON.stringify({task:ask,data,persona:window.mzPersona()})},
+     onDelta(delta){
+       preview+=delta
+       if(!repaint) repaint=requestAnimationFrame(()=>{
+         repaint=0
+         if(chat()!==c)return
+         $('sendai').textContent='生成中…'
+         showChat(preview)
+       })
+     }})
+   c.push({role:'墨栈',text})
+ } finally {
+   cancelAnimationFrame(repaint)
+   $('useai').disabled=$('learnai').disabled=false
+   showChat();$('sendai').textContent='发送'
+ }})
  function insert(text){ed.chain().focus().insertContent(text.split('\n').map(s=>({type:'paragraph',content:s?[{type:'text',text:s}]:[]}))).run()}
  act('useai',()=>{if(chat().at(-1)?.role==='墨栈')insert(chat().at(-1).text)})
  act('learnai',async()=>{let initial=chat().findLast(x=>x.role==='墨栈')?.text;if(!initial)return toast('请先生成一份修改稿');let who=active,proposal=await ai('对比助手初稿与用户最终稿，仅提取用户实际修改体现的语言偏好，排除新增事实。无可比内容时说明。',{initial,final:ed.getText()});show('从修改中学习 · '+esc(who),'<textarea rows="8" id="prop"></textarea><button id="yes">确认加入个人习惯</button>');$('prop').value=proposal;act('yes',()=>{remember(who,$('prop').value);box.close()})})
@@ -140,16 +173,16 @@ export function upgrade({writer:w,api,toast,go,refreshDrafts}){
  act('lab',()=>{
  let from,to,selected=ed.state.selection.$from,src=''
  ed.state.doc.descendants((n,pos)=>{if(n.type.name==='codeBlock'&&(from===undefined||pos<=selected.pos)){from=pos;to=pos+n.nodeSize;src=n.textContent}})
- show('代码与公式',`<small>选取光标所在或前一个代码块。运行使用本地基础 C++ 解释器，限时 4 秒，不支持完整 STL。智能分析和识别使用已配置模型。</small>
+ show('代码与公式',`<small>选取光标所在或前一个代码块。桌面版使用本机 G++ 运行你信任的 C++ 代码，限时 10 秒。无编译器时使用基础解释器。智能分析和识别使用已配置模型。</small>
  <textarea id="codein" rows="7" placeholder="粘贴代码或输入 LaTeX"></textarea><div class="bar"><select id="language">${['cpp','c','python','java','javascript','sql','plaintext'].map(l=>'<option>'+l+'</option>').join('')}</select><button id="fmt">C++ 格式化</button><button id="copycode">复制</button><button id="addcode">插入代码</button><button id="swap">更新原块</button></div>
  <textarea id="stdin" rows="2" placeholder="标准输入，或待分析的报错信息"></textarea><div class="bar"><button id="exec">▶ 运行 C++</button><button id="comment">添加注释</button><button id="explain">讲解</button><button id="cost">复杂度</button><button id="err">报错分析</button><select id="chartType"><option>算法流程图</option><option>二叉树</option><option>链表</option></select><button id="chart">生成示意图</button></div>
  <div class="bar"><button id="math">预览公式</button><button id="ocr">截图识别公式</button><input type="file" id="mathfile" accept="image/png,image/jpeg,image/webp" hidden><button id="addmath">插入 LaTeX</button></div><div id="diagram"></div><textarea id="out" rows="4" placeholder="输出与分析"></textarea><div class="bar"><button id="addout">插入输出</button><button id="addpic" hidden>插入示意图</button></div>`)
  let code=$('codein'),out=$('out'),type='text',pic,lang=$('language')
  code.value=src||ed.state.doc.textBetween(ed.state.selection.from,ed.state.selection.to)
  if(from!=null){let value=ed.state.doc.nodeAt(from).attrs.language||'cpp';if(!Array.from(lang.options).some(o=>o.value===value))lang.add(new Option(value,value));lang.value=value}
- let pre=from!=null?ed.view.nodeDOM(from):null
+ let pre=from!=null?ed.view.nodeDOM(from)?.querySelector('pre'):null
  $('codein').insertAdjacentHTML('beforebegin','<div class="bar"><button id="fold">折叠 / 展开原块</button><button id="nums">切换行号</button><select id="scheme"><option value="">跟随主题</option><option value="abyss">深海蓝</option><option value="plum">紫夜</option><option value="fir">松林</option></select></div>')
- $('fold').disabled=!pre;act('fold',()=>{pre.classList.toggle('fold-mz');box.close()})
+ $('fold').disabled=!pre;act('fold',()=>{pre.parentElement.querySelector('.unit-fold')?.click();box.close()})
  $('scheme').value=get('scheme','');$('scheme').onchange=()=>{set('scheme',$('scheme').value);decorate()}
  act('nums',()=>{set('numbers',!get('numbers',true));decorate()})
  $('swap').disabled=from==null
@@ -158,7 +191,7 @@ export function upgrade({writer:w,api,toast,go,refreshDrafts}){
  act('swap',()=>{if(code.value&&ed.state.doc.nodeAt(from)?.textContent===src){ed.commands.insertContentAt({from,to},block(code.value,lang.value));box.close()}})
  const place=nodes=>{ed.chain().focus().insertContentAt(to??ed.state.selection.to,[...nodes,{type:'paragraph'}]).run();box.close()}
  act('addcode',()=>place([block(code.value,lang.value)]))
- act('exec',async()=>{out.value=await run(code.value,$('stdin').value);type='run'})
+ act('exec',async()=>{out.value=await runSnippet(code.value,$('stdin').value,run);type='run'})
  act('addout',()=>{if(!out.value)return;if(type==='run')place([{type:'paragraph',content:[{type:'text',text:'运行结果:'}]},block(out.value,'plaintext')]);else if(type==='comment')place([block(out.value,lang.value)]);else{box.close();insert(out.value)}})
  for(let [id,task] of Object.entries({comment:'仅给源代码添加中文注释，原样输出代码，不要围栏',explain:'分步解释代码和核心语句',cost:'推导时间和空间复杂度，说明边界条件',err:'分析错误信息并给出修复方案',chart:'提取算法流程，按执行顺序每行一个步骤，最多十行，每行不超过26字，标注判断和分支'})){
  act(id,async()=>{let kind=$('chartType').value
@@ -183,8 +216,9 @@ $('mathfile').onchange=async e=>{try{let f=e.target.files[0];if(f){code.value=aw
  else document.body.style.removeProperty('--a')
  }
  apply()
+ addEventListener('realm-mix',()=>{audio?.close();audio=null});
  function sound(){
- audio?.close();audio=null;if(!craft.noise)return
+ audio?.close();audio=null;if(!craft.noise)return;dispatchEvent(new Event('realm-solo'))
  audio=new AudioContext();volume=audio.createGain();volume.gain.value=(craft.volume??20)/350;volume.connect(audio.destination)
  const rate=audio.sampleRate,b=audio.createBuffer(1,rate*12,rate),data=b.getChannelData(0)
  let prev=0
@@ -205,14 +239,15 @@ $('mathfile').onchange=async e=>{try{let f=e.target.files[0];if(f){code.value=aw
  for(let k of ['spark','cursor','burst','blur','low'])craft[k]=$('mz-'+k).checked
  craft.noise=$('noise').value;set('craft',craft);apply();sound();box.close()})
  })
- function flash(text){if(craft.low)return;let el=document.createElement('span');el.className='flash-mz';el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),1050)}
+ function flash(text){if(craft.low||!window.mzFPS)return;let el=document.createElement('span');el.className='flash-mz';el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),1050)}
  ed.view.dom.addEventListener('input',e=>{
- if(localStorage.getItem("mz.effect")||!craft.burst||craft.low||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(localStorage.getItem("mz.effect")||!craft.burst||craft.low||e.isComposing||window.mzAllowFX?.('legacy')===false||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  requestAnimationFrame(()=>{let pos=ed.view.coordsAtPos(ed.state.selection.to),skin=+document.body.dataset.skin,del=e.inputType.startsWith('delete')
  for(let i=0;i<(del?5:2);i++){let el=document.createElement('span');el.className='flash-mz';el.textContent=del?'·':['✧','✦','🌸','○','✧','●','✶','☄'][skin]||'✦';el.style.left=pos.left+'px';el.style.top=pos.top+'px';el.style.right=el.style.bottom='auto';document.body.append(el);el.animate([{transform:'scale(.7)'},{transform:'translate('+(Math.random()*64-32)+'px,-50px) scale(.15)',opacity:0}],{duration:680}).onfinish=()=>el.remove()}})
  })
  let glow=document.createElement('i');glow.id='glow-mz';document.body.append(glow);let timeout
- ed.on('selectionUpdate',()=>{if(!craft.cursor||craft.low||!ed.isFocused)return;let pos=ed.view.coordsAtPos(ed.state.selection.to);glow.style.transform='translate('+pos.left+'px,'+pos.top+'px)';glow.style.opacity=1;clearTimeout(timeout);timeout=setTimeout(()=>glow.style.opacity=0,450)})
+ ed.on('selectionUpdate',()=>{if(!window.mzFPS||!craft.cursor||craft.low||!ed.isFocused)return;let pos=ed.view.coordsAtPos(ed.state.selection.to);glow.style.transform='translate('+pos.left+'px,'+pos.top+'px)';glow.style.opacity=1;clearTimeout(timeout);timeout=setTimeout(()=>glow.style.opacity=0,450)})
  ed.on('update',()=>{if(craft.blur&&$('write').classList.contains('focused-writing')){document.body.classList.add('still-mz');clearTimeout(window.mzIdle);window.mzIdle=setTimeout(()=>document.body.classList.remove('still-mz'),1700)}})
 }
+
 

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#eff3ed">
-  <title>墨栈 · 落笔成文，积墨成栈</title>
+  <title>墨栈 2.2.1 · 沉境</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/editor.css">
   <script defer src="/vendor/markdown-it.js"></script>
   <script type="module" src="/app.js"></script>
-<link rel="stylesheet" href="/plus.css"><script defer src="/katex.min.js"></script></head>
+<link rel="stylesheet" href="/plus.css"><link rel="stylesheet" href="/realm.css"><link rel="stylesheet" href="/landscape.css"><link rel="stylesheet" href="/code-studio.css"><script defer src="/katex.min.js"></script></head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
     <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3.5 5.5c3.3-.7 6.1 0 8.5 2v13c-2.4-2-5.2-2.7-8.5-2zM20.5 5.5c-3.3-.7-6.1 0-8.5 2v13c2.4-2 5.2-2.7 8.5-2z"/><path d="M6.5 10.2c1.2 0 2 .3 3 .9m5 2.5c.9-.6 1.9-.9 3-.9M6.5 13.2c1.2 0 2 .3 3 .9"/></symbol>
@@ -48,7 +48,7 @@
     <aside class="sidebar" aria-label="工作台侧栏">
       <a class="brand" href="#write" aria-label="墨栈首页">
         <span class="brand-mark"><img alt="" width="42" height="42" src="/favicon.svg"></span>
-        <span><strong>墨栈</strong><small>落笔成文，积墨成栈</small></span>
+        <span><strong>墨栈</strong><small>2.2.1　·　沉境</small></span>
       </a>
       <nav aria-label="工作台页面" class="nav"><p class="nav-caption">工作区</p><button data-page="home"><svg><use href="#i-panels"/></svg><span>首页</span></button>
         <button data-page="write" type="button" aria-current="page"><svg aria-hidden="true"><use href="#i-edit"/></svg><span>写文章</span></button>
@@ -72,7 +72,7 @@
       <div class="content">
         <section hidden id="home"></section><section id="write" aria-labelledby="writer-title">
           <div class="writing-space">
-            <div id="tabline"><div id="tabs"></div><button id="problems">智能题解</button><button id="spaceBtn">创作空间</button><button id="versions">历史版本</button><button id="preview">发布预览</button><button id="lab">代码与公式</button><button id="ask">✦ 写作助手</button></div><header class="draft-actions">
+            <div id="tabline"><div id="tabs"></div><button id="realmOpen" title="沉浸中心 (Ctrl+Alt+I)">◒　沉浸中心</button><button id="problems">智能题解</button><button id="spaceBtn">创作空间</button><button id="versions">历史版本</button><button id="preview">发布预览</button><button id="lab">代码与公式</button><button id="ask">✦ 写作助手</button></div><header class="draft-actions">
               <h1 class="sr-only" id="writer-title">写文章</h1>
               <button type="button" class="quiet" id="new-draft"><svg aria-hidden="true"><use href="#i-plus"/></svg>新建草稿</button>
               <button type="button" class="secondary" id="save-draft"><svg aria-hidden="true"><use href="#i-save"/></svg>保存草稿</button>

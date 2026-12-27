@@ -5,7 +5,7 @@ $compilerFlags = @(
   '/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Net.Http.dll','/r:System.Web.Extensions.dll',
   "/r:$sdk\lib\net462\Microsoft.Web.WebView2.Core.dll","/r:$sdk\lib\net462\Microsoft.Web.WebView2.WinForms.dll"
 )
-$sources = @('AssemblyInfo.cs','NativeShared.cs','Backend.cs','StudioWindow.cs','DesktopProgram.cs') | ForEach-Object { Join-Path $here $_ }
+$sources = @('AssemblyInfo.cs','NativeShared.cs','Backend.cs','StudioWindow.cs','NativeCode.cs','DesktopProgram.cs') | ForEach-Object { Join-Path $here $_ }
 & $csc @compilerFlags @sources
 if ($LASTEXITCODE -ne 0) { throw 'Desktop client compilation failed.' }
 

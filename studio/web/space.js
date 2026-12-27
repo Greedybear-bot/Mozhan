@@ -41,7 +41,7 @@ export function space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,se
  }
  function solution(){
  const sections=['题目描述','输入与输出格式','样例分析','解题思路','算法过程演示','完整代码','运行结果','时间与空间复杂度','易错点分析','个人总结']
- show('智能题解','<small>粘贴题目、代码和运行截图，或直接输入文字。生成时发送至题解模型。最多 6 张，总计 10 MB。</small><textarea rows="3" id="prob" placeholder="题目描述、样例或额外要求"></textarea><textarea id="source" rows="5" placeholder="粘贴你的代码"></textarea><textarea id="problemOutput" rows="2" placeholder="实际输出或报错（可选）"></textarea><input type="file" id="images" multiple accept="image/png,image/webp,image/jpeg"><div class="bar" id="shots2"></div><div class="bar" id="parts">'+sections.map(x=>'<label><input type="checkbox" checked>'+x+'</label>').join('')+'</div><button id="solve">生成题解预览</button><div hidden id="review"><textarea id="answer" rows="12"></textarea><button id="insertAnswer">追加至文章末尾</button></div>')
+ show('智能题解','<small>粘贴题目、代码和运行截图，或直接输入文字。生成时发送至题解模型。最多 6 张，总计 10 MB。</small><textarea rows="3" id="prob" placeholder="题目描述、样例或额外要求"></textarea><textarea id="source" rows="5" placeholder="粘贴你的代码"></textarea><textarea id="result" rows="2" placeholder="实际输出或报错（可选）"></textarea><input type="file" id="images" multiple accept="image/png,image/webp,image/jpeg"><div class="bar" id="shots2"></div><div class="bar" id="parts">'+sections.map(x=>'<label><input type="checkbox" checked>'+x+'</label>').join('')+'</div><button id="solve">生成题解预览</button><div hidden id="review"><textarea id="answer" rows="12"></textarea><button id="insertAnswer">追加至文章末尾</button></div>')
  let pics=[],key=w.activeId,field=$('source')
  ed.state.doc.descendants(n=>{if(n.type.name==='codeBlock'&&!field.value&&n.attrs.language!=='plaintext')field.value=n.textContent})
  function paint(){if(!field.isConnected)return;$('shots2').replaceChildren();pics.forEach((v,i)=>{let b=document.createElement('button'),img=new Image();img.src=v;img.height=54;b.append(img,' ×');b.onclick=()=>{pics.splice(i,1);paint()};$('shots2').append(b)})}
@@ -51,7 +51,7 @@ export function space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,se
  act('solve',async e=>{const btn=e.currentTarget,parts=sections.filter((_,i)=>$('parts').querySelectorAll('input')[i].checked)
  if(!parts.length||!($('prob').value||pics.length||field.value))throw Error('请提供题目材料并选择章节')
  btn.textContent='生成中…'
- try{const r=await post({op:'solution',images:pics.length?pics:undefined,text:JSON.stringify({task:'生成中文 Markdown 算法题解，仅按选定章节输出二级标题。不要给整篇套代码围栏。保留用户代码原样，带语言代码块，输出和报错独立分块。缺失信息注明未提供，不虚构运行或个人经历。',parts,problem:$('prob').value,code:field.value,result:$('problemOutput').value,style:window.mzPersona()})})
+ try{const r=await post({op:'solution',images:pics.length?pics:undefined,text:JSON.stringify({task:'生成中文 Markdown 算法题解，仅按选定章节输出二级标题。不要给整篇套代码围栏。保留用户代码原样，带语言代码块，输出和报错独立分块。缺失信息注明未提供，不虚构运行或个人经历。',parts,problem:$('prob').value,code:field.value,result:$('result').value,style:window.mzPersona()})})
  if(field.isConnected&&box.open){$('review').hidden=false;$('answer').value=r.text;$('answer').focus()}}finally{btn.textContent='生成题解预览'}})
  act('insertAnswer',()=>{if(w.activeId!==key)throw Error('已切换文章，请重新确认');const html=window.markdownit({html:false}).disable('image').render($('answer').value);if(html)place(html,true)})
  }
@@ -113,8 +113,8 @@ export function space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,se
  function say(t){clearTimeout(notice);pet.firstChild.textContent=t;notice=setTimeout(()=>pet.firstChild.textContent='',2600)}
  pet.onpointerdown=e=>{pet.setPointerCapture(e.pointerId);let x=e.clientX-pet.offsetLeft,y=e.clientY-pet.offsetTop;pet.onpointermove=e=>{cfg.x=e.clientX-x;cfg.y=e.clientY-y;pos()};pet.onlostpointercapture=()=>{pet.onpointermove=null;set('pet',cfg)}}
  pet.ondblclick=effects;addEventListener('resize',pos);new MutationObserver(pos).observe($('write'),{attributes:true});pos()
- setInterval(()=>{if(now()-last>45000){pet.className='sleep';since=now()}else if(now()-since>2700000){say('起来活动一下吧');toast('已连续写作 45 分钟，休息一下吧');since=now()}},5000)
- addEventListener('saved-mz',()=>{if(!pet.hidden){say('已存好 ✓');pet.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],460)}})
+ setInterval(()=>{if(document.hidden||pet.hidden)return;if(now()-last>45000){pet.className='sleep';since=now()}else if(now()-since>2700000){say('起来活动一下吧');toast('已连续写作 45 分钟，休息一下吧');since=now()}},5000)
+ addEventListener('saved-mz',()=>{if(!pet.hidden&&!pet.hasAttribute('data-quiet')){say('已存好 ✓');if(!window.mzFPS)return;pet.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],460)}})
  const choices=['关闭','星尘','水墨','樱花','萤火','霓虹','涟漪','火花','极光']
  function effects(){
  show('写作伙伴与打字特效','<p>拖动小猫调整位置，双击打开设置。离开编辑器后自动隐藏。</p><div class="bar"><label><input id="petOn" type="checkbox">显示写作猫</label><select id="fur"><option value="#ffd89a">橘子</option><option value="#fff5ec">糯米</option><option value="#ada2e9">紫芋</option><option value="#91dacc">薄荷</option></select><button id="resetPet">恢复位置</button></div><div class="spaceGrid">'+choices.map((x,i)=>'<button id="fx'+i+'">'+(x===fx?'✓ ':'')+x+'</button>').join('')+'</div><p>点击应用。低性能或减少动态效果模式下暂停粒子。</p>')
@@ -124,8 +124,8 @@ export function space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,se
  choices.forEach((v,i)=>act('fx'+i,()=>{fx=v;set('effect',v);box.close()}))
  }
  editor.addEventListener('input',e=>{
- last=now();pet.className='typing';clearTimeout(wake);wake=setTimeout(()=>pet.className='',400)
- if(fx==='关闭'||body.classList.contains('low-mz')||matchMedia('(prefers-reduced-motion: reduce)').matches||e.isComposing)return
+ last=now();if(!pet.hidden&&!pet.hasAttribute('data-quiet'))pet.className='typing';clearTimeout(wake);wake=setTimeout(()=>pet.className='',400)
+ if(fx==='关闭'||e.isComposing||window.mzAllowFX?.('pet')===false||body.classList.contains('low-mz')||matchMedia('(prefers-reduced-motion: reduce)').matches||e.isComposing)return
  requestAnimationFrame(()=>{if(!ed.isFocused)return;let p=ed.view.coordsAtPos(ed.state.selection.to),k=e.inputType?.startsWith('delete')?7:choices.indexOf(fx)
  for(let i=0;i<([0,4,1,3,3,1,1,6,1][k]||1);i++){
  let el=document.createElement('i');el.className='inkParticle p'+k;el.textContent=['','✦','','🌸','•','','','✧',''][k];el.style.left=p.left+'px';el.style.top=p.top+'px';body.append(el)
@@ -133,11 +133,11 @@ export function space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,se
  el.animate([{opacity:.95,transform:'scale(.4)'},{opacity:0,transform:k===2||k===6?'scale(3)':k===5||k===8?'translateX(-40px) scale(1.7)':'translate('+dx+'px,'+dy+'px) rotate(65deg)'}],{duration:k===7?420:900}).onfinish=()=>el.remove()
  }})
  })
- let cfgL=get('layout',{width:212,right:318,side:true,dock:false,reverse:false})
+ let dragging=false,cfgL=get('layout',{width:212,right:318,side:true,dock:false,reverse:false})
  function apply(){
  body.style.setProperty('--navM',cfgL.width+'px');body.style.setProperty('--rightM',cfgL.right+'px')
  body.classList.toggle('noNavM',!cfgL.side);body.classList.toggle('dockM',cfgL.dock);body.classList.toggle('flipM',cfgL.reverse)
- set('layout',cfgL);pos()
+ if(!dragging)set('layout',cfgL);pos()
  }
  function layout(){
  show('工作区布局','<p>在写作页拖动两侧分隔线调整宽度。窄窗口自动切回浮动助手。</p><div class="bar"><label><input id="leftNav" type="checkbox">左侧导航</label><label><input id="dockAI" type="checkbox">固定助手面板</label><label><input id="reverseM" type="checkbox">助手放在左边</label></div><button id="layoutGo">应用并进入写作</button> <button id="normalM">恢复默认</button>')
@@ -146,9 +146,13 @@ export function space({w,ed,api,toast,go,show,act,box,post,read,esc,plain,get,se
  act('normalM',()=>{cfgL={width:212,right:318,side:true,dock:false,reverse:false};apply();$('assistant-mz').hidden=true;box.close()})
  }
  for(let side of ['width','right']){let h=document.createElement('div');h.id='grip-'+side;body.append(h)
- h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);let a=e.clientX,initial=cfgL[side];h.onpointermove=e=>{let b=side==='width';cfgL[side]=Math.max(b?175:270,Math.min(b?288:470,initial+(e.clientX-a)*(b||cfgL.reverse?1:-1)));apply()};h.onlostpointercapture=()=>h.onpointermove=null}}
+ h.ondblclick=()=>{cfgL[side]=side==='width'?212:318;apply()};h.onpointerdown=e=>{dragging=true;h.setPointerCapture(e.pointerId);let a=e.clientX,initial=cfgL[side];h.onpointermove=e=>{let b=side==='width';cfgL[side]=Math.max(b?175:270,Math.min(b?288:470,initial+(e.clientX-a)*(b||cfgL.reverse?1:-1)));apply()};h.onlostpointercapture=()=>{dragging=false;h.onpointermove=null;apply()}}}
  apply();queueMicrotask(()=>{let aside=$('assistant-mz');new MutationObserver(pos).observe(aside,{attributes:true});pos()});addEventListener('page-mz',e=>{if(e.detail==='write'&&cfgL.dock)$('assistant-mz').hidden=false})
- tick();setInterval(tick,250)
+ addEventListener('realm-space',({detail:d})=>{
+ if(d.layout){Object.assign(cfgL,d.layout);apply();if(d.show!==undefined)$('assistant-mz').hidden=!d.show}
+ if(d.pet){Object.assign(cfg,d.pet);set('pet',cfg);pos()}
+ if(d.effect!==undefined){fx=d.effect;set('effect',fx)}
+});
+tick();setInterval(tick,250)
 }
-
 

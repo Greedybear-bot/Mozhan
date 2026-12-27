@@ -1,3 +1,4 @@
+import {codeNode,codeKey} from './inline-code.js';
 import { enableImages, pictureTransfer, isLocalImage } from './local-images.js';
 import { Editor, StarterKit, Image, TableKit, Placeholder, SyntaxBlock } from './editor-vendor.js';
 
@@ -48,19 +49,7 @@ export function createRichEditor({ onUpdate, onDialog, onToast }) {
     content: '<p></p>',
     extensions: [
       SyntaxBlock.extend({
-        addNodeView(){return ({node})=>{
-          const dom=document.createElement('pre'),contentDOM=document.createElement('code');
-          dom.append(contentDOM);
-          function update(n){
-            if(n.type!==node.type)return false;
-            contentDOM.className=n.attrs.language?'language-'+n.attrs.language:'';
-            if(n.textContent!==node.textContent)dom.classList.remove('fold-mz');
-            node=n;
-            return true;
-          }
-          update(node);
-          return {dom,contentDOM,update,ignoreMutation:m=>m.type==='attributes'&&(m.target===dom||m.target===contentDOM)};
-        }}
+        addNodeView(){return codeNode}
       }),
       StarterKit.configure({
         codeBlock: false,
@@ -76,8 +65,33 @@ export function createRichEditor({ onUpdate, onDialog, onToast }) {
       transformPastedHTML: cleanPaste,
       handleDOMEvents: {
         keydown(view, event) {
+          if(codeKey(view,event,editor))return true;
           if (event.defaultPrevented || view.composing || event.isComposing || event.keyCode === 229 ||
               !event.ctrlKey || event.shiftKey || event.metaKey) return false;
+          if (!event.altKey && event.key.toLowerCase() === 'a') {
+            const { $from, $to } = view.state.selection;
+            for (let d = $from.sharedDepth($to.pos); d > 0; d--) {
+              const node = $from.node(d);
+              if (!['codeBlock', 'blockquote'].includes(node.type.name)) continue;
+              event.preventDefault();
+              let from = $from.start(d), to = $from.end(d);
+              // Quote boundaries are between blocks. Find valid text positions inside.
+              if (!node.isTextblock) {
+                let first, last;
+                node.descendants((child, pos) => {
+                  if (!child.isTextblock) return;
+                  first ??= from + pos + 1;
+                  last = from + pos + 1 + child.content.size;
+                  return false;
+                });
+                if (first === undefined) return true;
+                from = first;
+                to = last;
+              }
+              editor.commands.setTextSelection({ from, to });
+              return true;
+            }
+          }
           const b = event.key.toLowerCase() === 'b';
           // Suppress StarterKit's original Ctrl+B binding.
           if (!event.altKey) {

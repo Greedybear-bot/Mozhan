@@ -13,6 +13,15 @@ function crypt(value,unlock=false){
  let result='';p.stdout.on('data',d=>result+=d);p.stderr.resume();p.on('error',no);p.on('close',c=>c||!result?no(new StudioError('Windows 密钥保护不可用','protect',500)):ok(result));p.stdin.on('error',()=>{});p.stdin.end(value)
  })
 }
+// Share concurrent unlocks and expire the in-memory key after one minute.
+let unlockCache;
+function unlock(s) {
+ if (unlockCache?.key === s.key && unlockCache.endpoint === s.endpoint) return unlockCache.pending;
+ const entry = unlockCache = {key:s.key, endpoint:s.endpoint, pending:crypt(s.key,true)};
+ const clear = () => { if (entry === unlockCache) unlockCache = undefined };
+ entry.pending.then(() => setTimeout(clear,60000).unref(),clear);
+ return entry.pending;
+}
 async function load(){try{return JSON.parse(await readFile(file,'utf8'))}catch(e){if(e.code==='ENOENT')return {routes:{}};throw e}}
 export async function center(input,config){
  let s=await load()
@@ -32,7 +41,7 @@ export async function center(input,config){
  else if(endpoint===s.endpoint)key=s.key
  }
  if(Object.values(routes).some(r=>r.api)&&!key)fail('新接口需要填写密钥')
- s={routes,endpoint,key};await ensureDataHome();await writeFile(file+'.tmp',JSON.stringify(s));await rename(file+'.tmp',file)
+ s={routes,endpoint,key};await ensureDataHome();await writeFile(file+'.tmp',JSON.stringify(s));await rename(file+'.tmp',file);unlockCache=undefined
  }
  return {routes:s.routes,endpoint:s.endpoint||'',hasKey:!!s.key,defaultModel:config.model}
 }
@@ -40,5 +49,5 @@ export async function routed(config,base,mode,prompt,signal){
  const s=await load(),r=s.routes[mode]
  if(!r?.name)return base(mode,prompt,signal)
  if(!r.api)return createProvider({...config,model:r.name})(mode,prompt,signal)
- return createProvider({kind:'responses',configured:true,model:r.name,key:await crypt(s.key,true),endpoint:s.endpoint})(mode,prompt,signal)
+ return createProvider({kind:'responses',configured:true,model:r.name,key:await unlock(s),endpoint:s.endpoint})(mode,prompt,signal)
 }

@@ -6,7 +6,7 @@ Unicode true
 !define Product "墨栈"
 !define AppExe "墨栈.exe"
 !define AppRoot "CSDNArticleStudio"
-!define Version "2.0.0"
+!define Version "2.2.1"
 !define Uninstaller "卸载墨栈.exe"
 !ifdef VerificationRoot
   !define InstallLocation "${VerificationRoot}\installed"
@@ -29,7 +29,7 @@ InstallDir "${InstallLocation}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 16
-BrandingText "墨栈 · 落笔成文，积墨成栈"
+BrandingText "墨栈 2.2.1 · 沉境"
 VIProductVersion "${Version}.0"
 VIAddVersionKey /LANG=2052 "ProductName" "${Product}"
 VIAddVersionKey /LANG=2052 "FileDescription" "${Product}桌面版安装程序"

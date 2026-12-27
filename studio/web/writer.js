@@ -75,18 +75,30 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   $('type-down').onclick = () => setFont(size - 1);
   $('type-up').onclick = () => setFont(size + 1);
   setFont(size);
-  const doc = () => ({ title: title.value.trim(), html: editor.getHTML() });
+  // ProseMirror documents are immutable. Reuse HTML until the document changes.
+  let savedNode, cachedNode, cachedHTML, countTimer;
+  function doc() {
+    const node=editor.state.doc;
+    if (cachedNode!==node) { cachedHTML=editor.getHTML(); cachedNode=node; }
+    return {title:title.value.trim(),html:cachedHTML};
+  }
+  function changed() {
+    if (title.value.trim()!==lastSaved.title) return true;
+    return savedNode ? !editor.state.doc.eq(savedNode) : !same(doc(),lastSaved);
+  }
   const snapshot = () => ({ ...current, ...doc() });
   const hasText = () => Boolean(title.value.trim() || !editor.isEmpty);
   const hasSaveableContent = () => hasText() || Boolean(current.revision && dirty);
 
   function setStatus(state, message, icon = 'save') {
+    if(status.dataset.state===state && status.lastElementChild?.textContent===message)return;
     status.dataset.state = state;
     status.innerHTML = `${saveIcon(icon)}<span></span>`;
     status.lastElementChild.textContent = message;
   }
 
   function backup() {
+    if(editor.syncCode&&!editor.syncCode())return;
     if (!dirty || !hasSaveableContent()) return;
     hasRecovery = safeStorage.set(backupKey, JSON.stringify({ ...snapshot(), at: Date.now() }));
   }
@@ -98,11 +110,16 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   function writeState(next, { recovered = false, previous = null } = {}) {
     updating = true;
     conflict = false;
+    clearTimeout(idleTimer);clearTimeout(recoveryTimer);hasRecovery=recovered;
     current = { ...next };queueMicrotask(()=>window.dispatchEvent(new Event("change-mz")));
     title.value = next.title || '';
     editor.commands.setContent(next.html || '<p></p>', { emitUpdate: false });
+    // A previous draft must never be reached via undo in a new draft.
+    const all=editor.state.plugins,local=all.filter(p=>!p.key.startsWith('history$'));
+    if(local.length!==all.length)editor.view.updateState(editor.state.reconfigure({plugins:local}).reconfigure({plugins:all}));
     paper.scrollTop = 0;
     lastSaved = previous ? { title: previous.title, html: previous.html } : doc();
+    savedNode=previous ? null : editor.state.doc;
     dirty = recovered;
     if (recovered) setStatus('dirty', '已恢复未保存的修改', 'clock');
     else if (next.updatedAt) setStatus('saved', `已保存 · ${formatted(next.updatedAt)}`, 'check');
@@ -116,6 +133,7 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   }
 
   function updateCount() {
+    clearTimeout(countTimer);
     const text = editor.getText({ blockSeparator: '\n' });
     const count = Array.from(text.replace(/\s/g, '')).length;
     $('doc-stats').textContent = `${count.toLocaleString('zh-CN')} 字`;
@@ -123,8 +141,15 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
 
   function update() {
     if (updating) return;
-    updateCount();
-    dirty = !same(doc(), lastSaved);
+    if(editor.state.doc.content.size>8000){
+      clearTimeout(countTimer);countTimer=setTimeout(updateCount,140);
+    }else updateCount();
+    dirty = changed();
+    if(!dirty&&hasRecovery){
+      const backupCopy=readBackup();
+      if(backupCopy?.id===current.id&&backupCopy.revision===current.revision)safeStorage.remove(backupKey);
+      hasRecovery=false;
+    }
     saveBtn.disabled = Boolean(saving) || !hasSaveableContent();
     if (dirty && !saving && !conflict) setStatus('dirty', current.revision ? '有未保存的修改' : '新草稿 · 未保存', 'clock');
     else if (!dirty && current.updatedAt) setStatus('saved', `已保存 · ${formatted(current.updatedAt)}`, 'check');
@@ -141,11 +166,13 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   }
 
   async function save({ manual = false, role = 'save' } = {}) {
+    if(editor.syncCode&&!editor.syncCode())return false;
     if (!await editor.waitImages()) return false;
     if (!hasSaveableContent()) { if (manual) toast('先写一点内容，再保存草稿'); return !dirty; }
     if (saving) { await saving; return dirty ? save({ manual, role }) : true; }
     if (!dirty && current.revision) { if (manual) toast('草稿已保存'); return true; }
     if (conflict && role !== 'copy') return false;
+    const savingNode=editor.state.doc;
     const data = snapshot();
     const time = manual ? '正在保存草稿' : '正在自动保存';
     setStatus('saving', time, 'clock'); saveBtn.disabled = true;
@@ -155,7 +182,8 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
         const { draft } = await api(`/api/drafts/${encodeURIComponent(data.id)}`, { method: 'PUT', body: { revision: data.revision, title: data.title, html: data.html } });
         current = draft; window.dispatchEvent(new CustomEvent("saved-mz",{detail:draft}));
         lastSaved = { title: data.title, html: data.html };
-        dirty = !same(doc(), lastSaved);
+        savedNode=savingNode;
+        dirty = changed();
         if (dirty) { backup(); setStatus('dirty', '上一版已保存，当前有新修改', 'clock'); }
         else {
           if (readBackup()?.id === data.id) safeStorage.remove(backupKey);
@@ -192,6 +220,8 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   }
 
   async function openDraft(id, { fromInit = false } = {}) {
+    if(editor.leaveCode){editor.leaveCode();if(editor.leaveCode)return false;}
+    if(editor.syncCode&&!editor.syncCode())return false;
     if (!await editor.waitImages()) return false;
     if (!fromInit && current.id === id) { openPage('write'); return true; }
     if (!fromInit && dirty && !await save()) { toast('当前草稿还未成功保存。请先保存或另存，再打开其他草稿。'); return false; }
@@ -226,6 +256,8 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   }
 
   async function newDraft() {
+    if(editor.leaveCode){editor.leaveCode();if(editor.leaveCode)return false;}
+    if(editor.syncCode&&!editor.syncCode())return false;
     if (!await editor.waitImages()) return false;
     if (dirty && !await save()) { if (conflict) requestCopy(); else toast('请先保存当前草稿，再新建文章'); return; }
     writeState(blank()); openPage('write'); title.focus();
@@ -240,6 +272,7 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   }
 
   async function optimize() {
+    if(editor.syncCode&&!editor.syncCode())return false;
     if (!await editor.waitImages()) return false;
     if (editor.getText().trim().length < 10) { toast('先写好正文后再优化，至少需要 10 个字符'); editor.commands.focus(); return; }
     if (dirty && !await save()) { if (conflict) requestCopy(); else toast('请先确认草稿已保存，再开始优化'); return; }
@@ -254,6 +287,7 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   }
 
   async function intro() {
+    if(editor.syncCode&&!editor.syncCode())return false;
     if (!await editor.waitImages()) return false;
     if (introPending) return;
     if (editor.getText().trim().length < 10) { toast('正文太短，先补充文章内容再生成简介'); editor.commands.focus(); return; }
@@ -340,6 +374,7 @@ export function mountWriter({ api, toast, dialog, copy, startOptimize, openPage,
   window.addEventListener('pagehide', backup);
   setInterval(() => { if (dirty && !conflict) void save(); }, autoSaveMs);
   async function flush() {
+    if(editor.syncCode&&!editor.syncCode())return false;
     if (!await editor.waitImages()) return false;
     backup();
     if (!dirty) return true;

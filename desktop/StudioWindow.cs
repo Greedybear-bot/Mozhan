@@ -88,7 +88,7 @@ namespace CsdnArticleStudio
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18)); layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64)); layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 45)); layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); layout.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
             var block = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12, 12, 12, 12) };
-            var overline = new Label { Text = "墨栈  ·  落笔成文，积墨成栈", AutoSize = true, ForeColor = Accent, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 0, 0, 14) };
+            var overline = new Label { Text = "墨栈 2.2.1 · 沉境", AutoSize = true, ForeColor = Accent, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 0, 0, 14) };
             summary = new Label { ForeColor = Fore, AutoSize = true, Font = new Font(Font.FontFamily, 20F, FontStyle.Bold), Margin = new Padding(0, 0, 0, 10) };
             detail = new Label { ForeColor = Color.FromArgb(73, 96, 83), AutoSize = true, Margin = new Padding(0, 0, 0, 20), Text = "" };
             retry = new Button { Text = "重新连接", AutoSize = true, Padding = new Padding(8, 4, 8, 4), Margin = new Padding(0, 0, 8, 0) };
@@ -108,7 +108,7 @@ namespace CsdnArticleStudio
             OnLoading("正在打开工作台", "正在连接本机的草稿箱和文章编辑器。");
             Shown += async delegate { await StartWorkspace(); };
             FormClosing += BeforeClose;
-            FormClosed += delegate { lifetime.Cancel(); if (view != null) view.Dispose(); service.Stop(); };
+            FormClosed += delegate { lifetime.Cancel(); EndCode(); if (view != null) view.Dispose(); service.Stop(); };
         }
 
         private static ToolStripMenuItem Item(string label, Keys key, Action action)
@@ -278,6 +278,7 @@ namespace CsdnArticleStudio
                 var map = new JavaScriptSerializer { MaxJsonLength = 2 * 1024 * 1024, RecursionLimit = 8 }.Deserialize<Dictionary<string, object>>(json);
                 object type, protocol, key, done, busy, file, content;
                 if (map == null || !map.TryGetValue("type", out type)) return;
+                if (Equals(type, "mz-code") && bridge && !closing) { CodeRequest(map,json);return; }
                 if (Equals(type, "studio-menu") && bridge) { MainMenuStrip.Visible = !MainMenuStrip.Visible; return; }
                 if (Equals(type, "studio-save-markdown") && bridge && !closing && !exporting &&
                     map.TryGetValue("name", out file) && file is string && ((string)file).Length <= 1024 &&
@@ -489,7 +490,7 @@ namespace CsdnArticleStudio
 
         private void About()
         {
-            MessageBox.Show(this, "墨栈  ·  落笔成文，积墨成栈\nWindows 桌面版 " + NativeShared.Version + "\n\n与你的网页工作台共用本机草稿、学习档案和处理历史。\n编辑、保存及封面可离线使用，模型功能使用已配置的服务。", NativeShared.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "墨栈 2.2.1 · 沉境\nWindows 桌面版 " + NativeShared.Version + "\n\n与你的网页工作台共用本机草稿、学习档案和处理历史。\n编辑、保存及封面可离线使用，模型功能使用已配置的服务。", NativeShared.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void RestoreLayout()
